@@ -38,6 +38,7 @@ offline weights.
 | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
 | [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | Brain segmentation and parcellation | Brain MRI, CT |
+| [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | 113 muscle and bone structures (MuscleMap) | MRI, CT |
 | [swin-unetr-mlx](https://github.com/MedMLX/swin-unetr-mlx) | 13 abdominal organs | Contrast CT |
 | [segresnet-mlx](https://github.com/MedMLX/segresnet-mlx) | Renal arteries, veins, ureters, tumors and parenchyma | Multiphase CT |
 | [unest-mlx](https://github.com/MedMLX/unest-mlx) | Kidney cortex, medulla and collecting system | CT |

@@ -8,7 +8,7 @@
 Native medical imaging on Apple Silicon, built with [MLX](https://github.com/ml-explore/mlx).
 Segmentation, detection, synthesis and CT reasoning, running locally on your Mac.
 
-[Website](https://medmlx.org) · [Hugging Face](https://huggingface.co/MedMLX) · [Python API, CLI & MCP](https://github.com/MedMLX/medmlx)
+[Website](https://medmlx.org) · [Hugging Face](https://huggingface.co/MedMLX) · [Python API, CLI & MCP](https://github.com/MedMLX/medmlx) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
 
 ## Get started
 
@@ -18,7 +18,7 @@ Install MedMLX, then segment a CT scan in a working folder:
 ```sh
 uv tool install --python 3.13 "medmlx[all,mcp]"
 mkdir -p ~/medmlx-work && cd ~/medmlx-work && cp /path/to/ct.nii.gz .
-medmlx run mlx-segment-ct --arg image_path=ct.nii.gz output_dir=segment-ct
+medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
 ```
 
 The mask is written to `~/medmlx-work/segment-ct/`. Weights download on first use.

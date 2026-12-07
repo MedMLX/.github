@@ -1,6 +1,6 @@
 # MedMLX Downloads
 
-Updated `2026-12-07 22:52 UTC`.
+Updated `2026-12-07 22:55 UTC`.
 
 **Total across MedMLX packages and weights:** `32,564` (PyPI `31,890` · Hugging Face `469` · GitHub Releases `205`).
 

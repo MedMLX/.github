@@ -8,22 +8,36 @@
       .medmlx-card {
         font: 1rem/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       }
-      .medmlx-card img { display: block; width: 100%; }
-      .medmlx-card img { height: auto; }
+      .medmlx-card img { display: block; width: 100%; height: auto; }
       .medmlx-card p { margin: 1rem 0 0; }
+      .medmlx-card pre {
+        margin: 1rem 0 0;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        background: #111827;
+        color: #f3f4f6;
+        overflow-x: auto;
+        font: 0.875rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
       .medmlx-card a { color: inherit; text-underline-offset: 0.2em; }
     </style>
   </head>
   <body>
     <section class="medmlx-card" aria-label="MedMLX">
-    <img src="https://huggingface.co/spaces/MedMLX/README/resolve/main/banner-dark.png" alt="MedMLX: native medical imaging models on Apple Silicon" width="1600" height="480">
-    <p>Native medical imaging models on Apple Silicon, built with
-      <a href="https://github.com/ml-explore/mlx" target="_blank" rel="noopener">MLX</a>.</p>
-    <p>
-      <a href="https://huggingface.co/MedMLX/models" target="_blank" rel="noopener">Models</a> ·
-      <a href="https://github.com/MedMLX" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="https://medmlx.org" target="_blank" rel="noopener">Website</a>
-    </p>
+      <img src="https://huggingface.co/spaces/MedMLX/README/resolve/main/banner-dark.png" alt="MedMLX: native medical imaging models on Apple Silicon" width="1600" height="480">
+      <p>Native medical imaging models on Apple Silicon, built with
+        <a href="https://github.com/ml-explore/mlx" target="_blank" rel="noopener">MLX</a>.
+        Segmentation, detection, synthesis and CT reasoning, running locally on your Mac.</p>
+      <p>
+        <a href="https://medmlx.org" target="_blank" rel="noopener">Website</a> ·
+        <a href="https://github.com/MedMLX" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://huggingface.co/MedMLX/models" target="_blank" rel="noopener">Models</a> ·
+        <a href="https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1" target="_blank" rel="noopener">Paper</a>
+      </p>
+      <pre><code>uv tool install --python 3.13 "medmlx[all,mcp]"
+medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct</code></pre>
+      <p>Weights download automatically on first use.</p>
+      <p><img src="https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg" alt="MedMLX outputs across CT, PET/CT, radiographs, endoscopy and MRI"></p>
     </section>
   </body>
 </html>

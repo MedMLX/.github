@@ -10,6 +10,8 @@ Segmentation, detection, synthesis and CT reasoning, running locally on your Mac
 
 [Website](https://medmlx.org) · [Hugging Face](https://huggingface.co/MedMLX) · [Python API, CLI & MCP](https://github.com/MedMLX/medmlx) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
 
+[![Downloads](https://raw.githubusercontent.com/MedMLX/.github/badges/medmlx-org.svg)](https://github.com/MedMLX/.github/blob/badges/README.md)
+
 ## Get started
 
 Requires Apple Silicon, Metal, Python 3.13 and [uv](https://docs.astral.sh/uv/).

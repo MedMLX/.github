@@ -9,6 +9,7 @@ PyPI history, ``summary.json``, and a breakdown ``README.md``.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import subprocess
@@ -24,6 +25,7 @@ from typing import Literal, cast
 
 ORG = "MedMLX"
 BADGE_COLOR = "brightgreen"
+BADGE_HEX_COLOR = "#4c1"
 BADGE_CACHE_SECONDS = 3600
 USER_AGENT = "medmlx-downloads-badges"
 
@@ -200,6 +202,75 @@ def make_badge_payload(
         "color": color,
         "cacheSeconds": BADGE_CACHE_SECONDS,
     }
+
+
+def _approx_text_width(text: str) -> int:
+    """Estimate Verdana 11px width in pixels, matching Shields.io flat badge padding."""
+    width = 0.0
+    for ch in text:
+        if ch in "ilI1.,:|!":
+            width += 4.2
+        elif ch in "mwMW":
+            width += 9.5
+        elif ch.isupper():
+            width += 7.6
+        elif ch.isdigit():
+            width += 6.6
+        elif ch == " ":
+            width += 3.8
+        else:
+            width += 6.2
+    return max(round(width), 10)
+
+
+def render_badge_svg(
+    count: int,
+    *,
+    label: str = "Downloads",
+    color: str = BADGE_HEX_COLOR,
+) -> str:
+    """Render a self-contained 20px Shields-style flat SVG badge."""
+    message = format_count(count)
+    label_text_w = _approx_text_width(label)
+    value_text_w = _approx_text_width(message)
+    left_w = label_text_w + 12
+    right_w = value_text_w + 12
+    total_w = left_w + right_w
+
+    left_x = left_w * 5 + 5
+    right_x = (left_w + right_w / 2) * 10 - 5
+    esc_label = html.escape(label)
+    esc_message = html.escape(message)
+    aria = html.escape(f"{label}: {message}")
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="20" '
+        f'role="img" aria-label="{aria}">'
+        f"<title>{aria}</title>"
+        '<linearGradient id="s" x2="0" y2="100%">'
+        '<stop offset="0" stop-color="#bbb" stop-opacity=".1"/>'
+        '<stop offset="1" stop-opacity=".1"/>'
+        "</linearGradient>"
+        f'<clipPath id="r"><rect width="{total_w}" height="20" rx="3" fill="#fff"/></clipPath>'
+        '<g clip-path="url(#r)">'
+        f'<rect width="{left_w}" height="20" fill="#555"/>'
+        f'<rect x="{left_w}" width="{right_w}" height="20" fill="{html.escape(color)}"/>'
+        f'<rect width="{total_w}" height="20" fill="url(#s)"/>'
+        "</g>"
+        '<g fill="#fff" text-anchor="middle" '
+        'font-family="Verdana,Geneva,DejaVu Sans,sans-serif" '
+        'text-rendering="geometricPrecision" font-size="110">'
+        f'<text aria-hidden="true" x="{left_x:.0f}" y="150" fill="#010101" '
+        f'fill-opacity=".3" transform="scale(.1)" textLength="{label_text_w * 10}">{esc_label}</text>'
+        f'<text x="{left_x:.0f}" y="140" transform="scale(.1)" fill="#fff" '
+        f'textLength="{label_text_w * 10}">{esc_label}</text>'
+        f'<text aria-hidden="true" x="{right_x:.0f}" y="150" fill="#010101" '
+        f'fill-opacity=".3" transform="scale(.1)" textLength="{value_text_w * 10}">{esc_message}</text>'
+        f'<text x="{right_x:.0f}" y="140" transform="scale(.1)" fill="#fff" '
+        f'textLength="{value_text_w * 10}">{esc_message}</text>'
+        "</g>"
+        "</svg>\n"
+    )
 
 
 def _http_get_json(
@@ -573,8 +644,16 @@ def write_outputs(
             json.dumps(make_badge_payload(row.total), indent=2) + "\n",
             encoding="utf-8",
         )
+        (out_dir / f"{row.slug}.svg").write_text(
+            render_badge_svg(row.total),
+            encoding="utf-8",
+        )
     (out_dir / "medmlx-org.json").write_text(
         json.dumps(make_badge_payload(org_total), indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (out_dir / "medmlx-org.svg").write_text(
+        render_badge_svg(org_total),
         encoding="utf-8",
     )
 

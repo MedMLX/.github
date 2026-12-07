@@ -51,9 +51,10 @@ The CT slice in the banner and social cards is synthetic. `tools/phantom.py` dra
 ```bash
 uv sync --locked
 .venv/bin/python tools/make_brand.py                                  # marks, banners and organization card
-.venv/bin/python tools/make_brand.py social REPO "Description"        # one repository card
-.venv/bin/python tools/make_brand.py social --org MedMLX              # cards for all public repositories
+.venv/bin/python tools/social_preview.py "ModelName" a.png b.png -o social.png
 ```
+
+`tools/social_preview.py` builds the standard 1280 × 640 pure-black repository social preview (slim top bar with the crimson/white `MedMLX` wordmark left and clean display title right, full-width visuals below). Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed; it enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` remains available for the synthetic voxel-CT organization card (`brand/social/MedMLX.png`).
 
 The PNG renderer requires the native Cairo library. On macOS, run
 `brew install cairo` and `export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib"`

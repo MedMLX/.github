@@ -1,0 +1,116 @@
+"""Tests for ``tools/downloads.py``."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from collections.abc import Mapping
+from pathlib import Path
+
+import downloads
+
+
+class DownloadsTests(unittest.TestCase):
+    def test_format_count(self) -> None:
+        self.assertEqual(downloads.format_count(0), "0")
+        self.assertEqual(downloads.format_count(999), "999")
+        self.assertEqual(downloads.format_count(1_000), "1k")
+        self.assertEqual(downloads.format_count(1_863), "1.9k")
+        self.assertEqual(downloads.format_count(32_450), "32.5k")
+        self.assertEqual(downloads.format_count(999_999), "1M")
+        self.assertEqual(downloads.format_count(1_250_000), "1.2M")
+
+    def test_merge_pypi_history_preserves_older_dates_and_takes_max(self) -> None:
+        existing = {
+            "medmlx": {"2026-01-01": 50, "2026-12-05": 100, "2026-12-06": 80},
+        }
+        fresh = {
+            "medmlx": {"2026-12-05": 95, "2026-12-06": 90, "2026-12-07": 40},
+        }
+        merged = downloads.merge_pypi_history(existing, fresh)
+        self.assertEqual(
+            merged["medmlx"],
+            {
+                "2026-01-01": 50,
+                "2026-12-05": 100,
+                "2026-12-06": 90,
+                "2026-12-07": 40,
+            },
+        )
+
+    def test_collect_all_splits_medmlx_core_and_computes_org_totals(self) -> None:
+        specs = (
+            downloads.RepoSpec("medmlx", "medmlx", "medmlx", (), release_filter="exclude_core"),
+            downloads.RepoSpec(
+                "medmlx-core",
+                "medmlx",
+                "medmlx-core",
+                (),
+                release_filter="core_only",
+                include_in_org_total=False,
+            ),
+            downloads.RepoSpec(
+                "nnunet-mlx",
+                "nnunet-mlx",
+                "nnunet-mlx",
+                ("MedMLX/nnunet-liver-mlx", "MedMLX/siam"),
+            ),
+        )
+
+        def fake_get(url: str, _headers: Mapping[str, str] | None) -> object:
+            if "huggingface.co/api/models" in url:
+                return [
+                    {"id": "MedMLX/nnunet-liver-mlx", "downloads": 10, "downloadsAllTime": 25},
+                    {"id": "MedMLX/siam", "downloads": 5, "downloadsAllTime": 15},
+                    {"id": "MedMLX/new-model", "downloads": 2, "downloadsAllTime": 7},
+                ]
+            if "repos/MedMLX/medmlx/releases" in url:
+                return [
+                    {"tag_name": "v0.13.0", "assets": [{"download_count": 12}]},
+                    {"tag_name": "core-v0.3.4", "assets": [{"download_count": 30}]},
+                ]
+            if "repos/MedMLX/nnunet-mlx/releases" in url:
+                return [{"tag_name": "v0.7.0", "assets": [{"download_count": 4}]}]
+            if "pypistats.org/api/packages/medmlx/overall" in url:
+                return {"data": [{"category": "without_mirrors", "date": "2026-12-06", "downloads": 200}]}
+            if "pypistats.org/api/packages/medmlx-core/overall" in url:
+                return {"data": [{"category": "without_mirrors", "date": "2026-12-06", "downloads": 500}]}
+            if "pypistats.org/api/packages/nnunet-mlx/overall" in url:
+                return {"data": [{"category": "without_mirrors", "date": "2026-12-06", "downloads": 150}]}
+            raise AssertionError(f"unexpected URL: {url}")
+
+        rows, history, unmapped = downloads.collect_all(
+            specs=specs,
+            get_json=fake_get,
+            pypi_pause_seconds=0.0,
+        )
+        by_slug = {r.slug: r for r in rows}
+        self.assertEqual(by_slug["medmlx"].github_releases, 12)
+        self.assertEqual(by_slug["medmlx"].total, 212)
+        self.assertEqual(by_slug["medmlx-core"].github_releases, 30)
+        self.assertEqual(by_slug["medmlx-core"].total, 530)
+        self.assertEqual(by_slug["nnunet-mlx"].hf_total, 40)
+        self.assertEqual(by_slug["nnunet-mlx"].total, 194)
+        self.assertEqual(list(unmapped), ["MedMLX/new-model"])
+
+        org_pypi, org_hf, org_gh, org_total = downloads.compute_org_totals(rows, unmapped)
+        self.assertEqual((org_pypi, org_hf, org_gh, org_total), (350, 47, 16, 413))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            downloads.write_outputs(
+                out_dir, rows, history, unmapped, updated_utc="2026-12-07 17:00 UTC",
+            )
+            org_badge = json.loads((out_dir / "medmlx-org.json").read_text(encoding="utf-8"))
+            self.assertEqual(org_badge["schemaVersion"], 1)
+            self.assertEqual(org_badge["label"], "Downloads")
+            self.assertEqual(org_badge["message"], "413")
+            self.assertTrue((out_dir / "history" / "pypi_daily.json").is_file())
+            readme = (out_dir / "README.md").read_text(encoding="utf-8")
+            self.assertIn("MedMLX/new-model", readme)
+            self.assertIn("medmlx-core", readme)
+
+
+if __name__ == "__main__":
+    unittest.main()

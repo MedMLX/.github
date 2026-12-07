@@ -1,0 +1,61 @@
+# Refresh Shields.io download badge JSONs on the `badges` branch daily.
+# Aggregates PyPI (pypistats.org with persistent daily history), Hugging Face
+# (downloadsAllTime) and GitHub Releases across all public MedMLX repositories.
+name: Update download badges
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: downloads-badges
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Load previous badge history
+        run: |
+          mkdir -p _badges
+          if git ls-remote --exit-code --heads origin badges >/dev/null 2>&1; then
+            git fetch --depth=1 origin badges
+            git archive origin/badges | tar -x -C _badges
+          fi
+
+      - name: Collect downloads and render badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/downloads.py --out-dir _badges --history _badges/history/pypi_daily.json
+
+      - name: Publish badges branch
+        run: |
+          if git ls-remote --exit-code --heads origin badges >/dev/null 2>&1; then
+            git fetch --depth=1 origin badges
+            git checkout -B badges FETCH_HEAD
+          else
+            git checkout --orphan badges
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name _badges -exec rm -rf {} +
+          cp -R _badges/. .
+          rm -rf _badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No badge changes to publish."
+            exit 0
+          fi
+          git commit -m "Update download badges"
+          git push origin HEAD:refs/heads/badges

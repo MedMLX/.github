@@ -1,0 +1,689 @@
+#!/usr/bin/env python3
+"""Collect MedMLX download counts across PyPI, Hugging Face and GitHub Releases.
+
+Runs with the Python standard library only. Prints a summary table and, when
+``--out-dir`` is given, writes Shields.io endpoint JSON badges, cumulative daily
+PyPI history, ``summary.json``, and a breakdown ``README.md``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal, cast
+
+ORG = "MedMLX"
+BADGE_COLOR = "brightgreen"
+BADGE_CACHE_SECONDS = 3600
+USER_AGENT = "medmlx-downloads-badges"
+
+ReleaseFilter = Literal["all", "exclude_core", "core_only"]
+
+
+@dataclass(frozen=True)
+class RepoSpec:
+    slug: str
+    github_repo: str
+    pypi: str
+    hf_repos: tuple[str, ...] = ()
+    release_filter: ReleaseFilter = "all"
+    include_in_org_total: bool = True
+
+
+@dataclass(frozen=True)
+class RepoCounts:
+    slug: str
+    github_repo: str
+    pypi_package: str
+    hf_repos: tuple[str, ...]
+    pypi_total: int
+    pypi_30d: int
+    hf_total: int
+    hf_30d: int
+    github_releases: int
+    include_in_org_total: bool
+
+    @property
+    def total(self) -> int:
+        return self.pypi_total + self.hf_total + self.github_releases
+
+
+@dataclass(frozen=True)
+class HfModelCounts:
+    downloads_30d: int
+    downloads_all_time: int
+
+
+REPOS: tuple[RepoSpec, ...] = (
+    RepoSpec("medmlx", "medmlx", "medmlx", (), release_filter="exclude_core"),
+    RepoSpec(
+        "medmlx-core",
+        "medmlx",
+        "medmlx-core",
+        (),
+        release_filter="core_only",
+        include_in_org_total=False,
+    ),
+    RepoSpec("biomedparse-mlx", "biomedparse-mlx", "biomedparse-mlx", ("MedMLX/biomedparse-v2-mlx",)),
+    RepoSpec("fdg-pet-ct-mlx", "fdg-pet-ct-mlx", "fdg-pet-ct-mlx", ()),
+    RepoSpec(
+        "flexible-unet-mlx",
+        "flexible-unet-mlx",
+        "flexible-unet-mlx",
+        ("MedMLX/flexible-unet-effnetb2-mlx",),
+    ),
+    RepoSpec("flexray-mlx", "flexray-mlx", "flexray-mlx", ("MedMLX/flexray-mlx",)),
+    RepoSpec(
+        "lesiondiffusion-mlx",
+        "lesiondiffusion-mlx",
+        "lesiondiffusion-mlx",
+        ("MedMLX/lesiondiffusion-mlx",),
+    ),
+    RepoSpec(
+        "lung-nodule-mlx",
+        "lung-nodule-mlx",
+        "lung-nodule-mlx",
+        ("MedMLX/retinanet-lung-nodule-mlx",),
+    ),
+    RepoSpec("med-vlm-mlx", "med-vlm-mlx", "med-vlm-mlx", ()),
+    RepoSpec(
+        "medsam2-mlx",
+        "medsam2-mlx",
+        "medsam2-mlx",
+        ("MedMLX/medsam2-mlx", "MedMLX/medsam2-ct-lesion-mlx"),
+    ),
+    RepoSpec(
+        "mlx-generate-ctmr",
+        "mlx-generate-ctmr",
+        "mlx-generate-ctmr",
+        ("MedMLX/mlx-generate-ctmr",),
+    ),
+    RepoSpec("mlx-radiomics", "mlx-radiomics", "mlxradiomics", ()),
+    RepoSpec("mlx-reason-ct", "mlx-reason-ct", "mlx-reason-ct", ("MedMLX/MLX-Reason-CT",)),
+    RepoSpec(
+        "mlx-segment-ct",
+        "mlx-segment-ct",
+        "mlx-segment-ct",
+        ("MedMLX/vista3d-ct-mlx", "MedMLX/vista3d-ctmr-mlx"),
+    ),
+    RepoSpec("musclemap-mlx", "musclemap-mlx", "musclemap-mlx", ("MedMLX/musclemap-mlx",)),
+    RepoSpec(
+        "nnunet-mlx",
+        "nnunet-mlx",
+        "nnunet-mlx",
+        (
+            "MedMLX/nnunet-autopet-mlx",
+            "MedMLX/nnunet-brats-mlx",
+            "MedMLX/nnunet-liver-mlx",
+            "MedMLX/nnunet-pancreas-mlx",
+            "MedMLX/siam",
+        ),
+    ),
+    RepoSpec("radimagenet-mlx", "radimagenet-mlx", "radimagenet-mlx", ("MedMLX/radimagenet-mlx",)),
+    RepoSpec("sam3-mlx", "sam3-mlx", "sam3-mlx", ("MedMLX/sam3-interactive",)),
+    RepoSpec(
+        "segresnet-mlx",
+        "segresnet-mlx",
+        "segresnet-mlx",
+        ("MedMLX/segresnet-renal-cect-mlx",),
+    ),
+    RepoSpec("swin-unetr-mlx", "swin-unetr-mlx", "swin-unetr-mlx", ("MedMLX/swin-unetr-mlx",)),
+    RepoSpec("synthseg-mlx", "synthseg-mlx", "synthseg-mlx", ("MedMLX/synthseg-mlx",)),
+    RepoSpec(
+        "totalsegmentator-mlx",
+        "totalsegmentator-mlx",
+        "totalsegmentator-mlx",
+        ("MedMLX/totalsegmentator-mlx",),
+    ),
+    RepoSpec("unest-mlx", "unest-mlx", "unest-mlx", ("MedMLX/unest-renal-ct-mlx",)),
+)
+
+
+def _as_dict(value: object) -> dict[str, object]:
+    if isinstance(value, dict):
+        return {str(k): v for k, v in cast("dict[object, object]", value).items()}
+    return {}
+
+
+def _as_list(value: object) -> list[object]:
+    return list(cast("list[object]", value)) if isinstance(value, list) else []
+
+
+def _as_str(value: object) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def _as_int(value: object) -> int:
+    if isinstance(value, bool):
+        return 0
+    return value if isinstance(value, int) else 0
+
+
+def format_count(count: int) -> str:
+    """Format an integer download count cleanly for a compact Shields.io badge."""
+    if count < 0:
+        raise ValueError(f"download count must be non-negative: {count}")
+    if count < 1_000:
+        return str(count)
+    if count < 1_000_000:
+        scaled = round(count / 1_000, 1)
+        if scaled >= 1_000:
+            return "1M"
+        text = f"{scaled:.1f}".rstrip("0").rstrip(".")
+        return f"{text}k"
+    scaled = round(count / 1_000_000, 1)
+    text = f"{scaled:.1f}".rstrip("0").rstrip(".")
+    return f"{text}M"
+
+
+def make_badge_payload(
+    count: int,
+    *,
+    label: str = "Downloads",
+    color: str = BADGE_COLOR,
+) -> dict[str, object]:
+    """Build a Shields.io endpoint badge payload."""
+    return {
+        "schemaVersion": 1,
+        "label": label,
+        "message": format_count(count),
+        "color": color,
+        "cacheSeconds": BADGE_CACHE_SECONDS,
+    }
+
+
+def _http_get_json(
+    url: str,
+    *,
+    headers: Mapping[str, str] | None = None,
+    retries: int = 3,
+    sleep: Callable[[float], None] = time.sleep,
+) -> object:
+    req_headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    if headers:
+        req_headers.update(headers)
+    last_error: Exception | None = None
+    for attempt in range(retries):
+        request = urllib.request.Request(url, headers=req_headers)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return cast(object, json.loads(response.read().decode("utf-8")))
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code in (429, 500, 502, 503, 504) and attempt + 1 < retries:
+                retry_after = error.headers.get("Retry-After") if error.headers else None
+                delay = float(retry_after) if retry_after and retry_after.isdigit() else 2.0 ** attempt
+                sleep(min(delay, 30.0))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, ValueError) as error:
+            last_error = error
+            if attempt + 1 < retries:
+                sleep(2.0 ** attempt)
+                continue
+            raise
+    assert last_error is not None
+    raise last_error
+
+
+def _resolve_github_token() -> str:
+    env_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if env_token:
+        return env_token
+    result = subprocess.run(
+        ["gh", "auth", "token"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def fetch_hf_counts(
+    get_json: Callable[[str, Mapping[str, str] | None], object],
+) -> dict[str, HfModelCounts]:
+    """Fetch 30-day and all-time download counts for every public MedMLX HF repo."""
+    url = (
+        f"https://huggingface.co/api/models?author={ORG}"
+        "&expand[]=downloads&expand[]=downloadsAllTime&limit=200"
+    )
+    payload = get_json(url, None)
+    counts: dict[str, HfModelCounts] = {}
+    for raw in _as_list(payload):
+        entry = _as_dict(raw)
+        model_id = _as_str(entry.get("id"))
+        if not model_id:
+            continue
+        counts[model_id] = HfModelCounts(
+            downloads_30d=_as_int(entry.get("downloads")),
+            downloads_all_time=_as_int(entry.get("downloadsAllTime")),
+        )
+    return counts
+
+
+def fetch_github_release_downloads(
+    github_repo: str,
+    get_json: Callable[[str, Mapping[str, str] | None], object],
+    *,
+    github_token: str = "",
+) -> tuple[int, int]:
+    """Return ``(non_core_downloads, core_downloads)`` across all releases of a repo."""
+    headers: dict[str, str] = {"X-GitHub-Api-Version": "2022-11-28"}
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+
+    non_core = 0
+    core = 0
+    page = 1
+    while True:
+        url = f"https://api.github.com/repos/{ORG}/{github_repo}/releases?per_page=100&page={page}"
+        releases = _as_list(get_json(url, headers))
+        if not releases:
+            break
+        for raw_rel in releases:
+            rel = _as_dict(raw_rel)
+            tag_name = _as_str(rel.get("tag_name"))
+            rel_total = sum(
+                _as_int(_as_dict(asset).get("download_count"))
+                for asset in _as_list(rel.get("assets"))
+            )
+            if tag_name.startswith("core-v"):
+                core += rel_total
+            else:
+                non_core += rel_total
+        if len(releases) < 100:
+            break
+        page += 1
+    return non_core, core
+
+
+def fetch_pypi_daily(
+    package: str,
+    get_json: Callable[[str, Mapping[str, str] | None], object],
+) -> dict[str, int]:
+    """Fetch daily non-mirror PyPI download rows from pypistats.org."""
+    url = f"https://pypistats.org/api/packages/{package}/overall?mirrors=false"
+    payload = _as_dict(get_json(url, None))
+    daily: dict[str, int] = {}
+    for raw_row in _as_list(payload.get("data")):
+        row = _as_dict(raw_row)
+        category = _as_str(row.get("category"))
+        if category and category != "without_mirrors":
+            continue
+        day = _as_str(row.get("date"))
+        if day:
+            daily[day] = _as_int(row.get("downloads"))
+    return daily
+
+
+def merge_pypi_history(
+    existing: Mapping[str, Mapping[str, int]],
+    fresh: Mapping[str, Mapping[str, int]],
+) -> dict[str, dict[str, int]]:
+    """Merge daily PyPI counts without losing dates older than pypistats's 180-day window."""
+    merged: dict[str, dict[str, int]] = {}
+    all_packages = sorted(set(existing) | set(fresh))
+    for pkg in all_packages:
+        days: dict[str, int] = dict(existing.get(pkg, {}))
+        for day, count in fresh.get(pkg, {}).items():
+            prev = days.get(day, 0)
+            days[day] = max(prev, count)
+        merged[pkg] = dict(sorted(days.items()))
+    return merged
+
+
+def sum_recent_days(daily: Mapping[str, int], *, window_days: int = 30) -> int:
+    """Sum the most recent ``window_days`` dates recorded in a daily download map."""
+    if not daily:
+        return 0
+    ordered = sorted(daily.items())
+    return sum(count for _, count in ordered[-window_days:])
+
+
+def load_pypi_history(path: Path) -> dict[str, dict[str, int]]:
+    """Load persisted daily PyPI download history if it exists."""
+    if not path.is_file():
+        return {}
+    raw = _as_dict(json.loads(path.read_text(encoding="utf-8")))
+    result: dict[str, dict[str, int]] = {}
+    for pkg, raw_days in raw.items():
+        day_map = _as_dict(raw_days)
+        result[pkg] = {day: _as_int(count) for day, count in sorted(day_map.items())}
+    return result
+
+
+def collect_all(
+    *,
+    specs: Sequence[RepoSpec] = REPOS,
+    existing_history: Mapping[str, Mapping[str, int]] | None = None,
+    get_json: Callable[[str, Mapping[str, str] | None], object] | None = None,
+    github_token: str = "",
+    pypi_pause_seconds: float = 0.25,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[list[RepoCounts], dict[str, dict[str, int]], dict[str, HfModelCounts]]:
+    """Collect download metrics across PyPI, Hugging Face and GitHub Releases."""
+    fetcher: Callable[[str, Mapping[str, str] | None], object]
+    if get_json is None:
+        def _default_get(url: str, headers: Mapping[str, str] | None) -> object:
+            return _http_get_json(url, headers=headers, sleep=sleep)
+        fetcher = _default_get
+    else:
+        fetcher = get_json
+
+    hf_counts = fetch_hf_counts(fetcher)
+
+    gh_cache: dict[str, tuple[int, int]] = {}
+    for spec in specs:
+        if spec.github_repo not in gh_cache:
+            gh_cache[spec.github_repo] = fetch_github_release_downloads(
+                spec.github_repo,
+                fetcher,
+                github_token=github_token,
+            )
+
+    fresh_pypi: dict[str, dict[str, int]] = {}
+    prior = existing_history or {}
+    for idx, spec in enumerate(specs):
+        if idx > 0 and pypi_pause_seconds > 0:
+            sleep(pypi_pause_seconds)
+        try:
+            fresh_pypi[spec.pypi] = fetch_pypi_daily(spec.pypi, fetcher)
+        except Exception as error:
+            if spec.pypi in prior:
+                print(
+                    f"warning: keeping cached PyPI history for {spec.pypi}: {error}",
+                    file=sys.stderr,
+                )
+            else:
+                raise
+
+    merged_history = merge_pypi_history(prior, fresh_pypi)
+
+    mapped_hf: set[str] = set()
+    rows: list[RepoCounts] = []
+    for spec in specs:
+        mapped_hf.update(spec.hf_repos)
+        daily = merged_history.get(spec.pypi, {})
+        pypi_total = sum(daily.values())
+        pypi_30d = sum_recent_days(daily, window_days=30)
+
+        hf_total = sum(
+            hf_counts[repo].downloads_all_time for repo in spec.hf_repos if repo in hf_counts
+        )
+        hf_30d = sum(
+            hf_counts[repo].downloads_30d for repo in spec.hf_repos if repo in hf_counts
+        )
+
+        non_core_gh, core_gh = gh_cache[spec.github_repo]
+        if spec.release_filter == "core_only":
+            gh_total = core_gh
+        elif spec.release_filter == "exclude_core":
+            gh_total = non_core_gh
+        else:
+            gh_total = non_core_gh + core_gh
+
+        rows.append(
+            RepoCounts(
+                slug=spec.slug,
+                github_repo=spec.github_repo,
+                pypi_package=spec.pypi,
+                hf_repos=spec.hf_repos,
+                pypi_total=pypi_total,
+                pypi_30d=pypi_30d,
+                hf_total=hf_total,
+                hf_30d=hf_30d,
+                github_releases=gh_total,
+                include_in_org_total=spec.include_in_org_total,
+            )
+        )
+
+    unmapped_hf = {
+        repo: counts for repo, counts in sorted(hf_counts.items()) if repo not in mapped_hf
+    }
+    return rows, merged_history, unmapped_hf
+
+
+def compute_org_totals(
+    rows: Sequence[RepoCounts],
+    unmapped_hf: Mapping[str, HfModelCounts],
+) -> tuple[int, int, int, int]:
+    """Return ``(pypi, hf, github_releases, total)`` across user-facing MedMLX packages."""
+    included = [row for row in rows if row.include_in_org_total]
+    pypi = sum(row.pypi_total for row in included)
+    hf = sum(row.hf_total for row in included) + sum(
+        c.downloads_all_time for c in unmapped_hf.values()
+    )
+    gh = sum(row.github_releases for row in included)
+    return pypi, hf, gh, pypi + hf + gh
+
+
+def render_markdown_report(
+    rows: Sequence[RepoCounts],
+    unmapped_hf: Mapping[str, HfModelCounts],
+    *,
+    updated_utc: str,
+) -> str:
+    """Render the breakdown README written to the ``badges`` branch."""
+    org_pypi, org_hf, org_gh, org_total = compute_org_totals(rows, unmapped_hf)
+    user_rows = sorted(
+        (r for r in rows if r.include_in_org_total),
+        key=lambda r: (-r.total, r.slug),
+    )
+    core_rows = [r for r in rows if not r.include_in_org_total]
+
+    lines = [
+        "# MedMLX Downloads",
+        "",
+        f"Updated `{updated_utc}`.",
+        "",
+        (
+            f"**Total across MedMLX packages and weights:** `{org_total:,}` "
+            f"(PyPI `{org_pypi:,}` · Hugging Face `{org_hf:,}` · GitHub Releases `{org_gh:,}`)."
+        ),
+        "",
+        "| Repository | PyPI | Hugging Face | GitHub Releases | Total |",
+        "| :--- | ---: | ---: | ---: | ---: |",
+    ]
+    for row in user_rows:
+        repo_link = f"[{row.slug}](https://github.com/{ORG}/{row.github_repo})"
+        lines.append(
+            f"| {repo_link} | {row.pypi_total:,} | {row.hf_total:,} "
+            f"| {row.github_releases:,} | **{row.total:,}** |"
+        )
+    if core_rows:
+        lines.extend(
+            [
+                "",
+                "## Shared runtime library",
+                "",
+                (
+                    "`medmlx-core` is installed as a dependency of `medmlx` and each model runtime, "
+                    "so it is listed separately and excluded from the organization total above."
+                ),
+                "",
+                "| Package | PyPI | Hugging Face | GitHub Releases | Total |",
+                "| :--- | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for row in core_rows:
+            pkg_link = f"[{row.slug}](https://pypi.org/project/{row.pypi_package}/)"
+            lines.append(
+                f"| {pkg_link} | {row.pypi_total:,} | {row.hf_total:,} "
+                f"| {row.github_releases:,} | **{row.total:,}** |"
+            )
+    if unmapped_hf:
+        lines.extend(
+            [
+                "",
+                "## Additional Hugging Face repositories",
+                "",
+                "| Model repository | Hugging Face (all-time) |",
+                "| :--- | ---: |",
+            ]
+        )
+        for repo_id, counts in sorted(unmapped_hf.items()):
+            lines.append(
+                f"| [{repo_id}](https://huggingface.co/{repo_id}) | {counts.downloads_all_time:,} |"
+            )
+    lines.extend(
+        [
+            "",
+            "## Methodology",
+            "",
+            (
+                "- **PyPI:** cumulative daily counts from `pypistats.org` (`mirrors=false`), "
+                "persisted in `history/pypi_daily.json` so days older than 180 days are retained."
+            ),
+            "- **Hugging Face:** `downloadsAllTime` from the Hugging Face Hub API across public `MedMLX/*` repositories.",
+            "- **GitHub Releases:** sum of `download_count` across published release assets.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def write_outputs(
+    out_dir: Path,
+    rows: Sequence[RepoCounts],
+    history: Mapping[str, Mapping[str, int]],
+    unmapped_hf: Mapping[str, HfModelCounts],
+    *,
+    updated_utc: str,
+) -> None:
+    """Write Shields.io endpoint JSONs, history, summary.json and README.md."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    history_dir = out_dir / "history"
+    history_dir.mkdir(parents=True, exist_ok=True)
+
+    org_pypi, org_hf, org_gh, org_total = compute_org_totals(rows, unmapped_hf)
+
+    for row in rows:
+        badge_path = out_dir / f"{row.slug}.json"
+        badge_path.write_text(
+            json.dumps(make_badge_payload(row.total), indent=2) + "\n",
+            encoding="utf-8",
+        )
+    (out_dir / "medmlx-org.json").write_text(
+        json.dumps(make_badge_payload(org_total), indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    (history_dir / "pypi_daily.json").write_text(
+        json.dumps(history, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    summary = {
+        "updated_utc": updated_utc,
+        "org_total": {
+            "pypi": org_pypi,
+            "huggingface": org_hf,
+            "github_releases": org_gh,
+            "total": org_total,
+        },
+        "repos": {
+            row.slug: {
+                "github_repo": row.github_repo,
+                "pypi_package": row.pypi_package,
+                "hf_repos": list(row.hf_repos),
+                "pypi_total": row.pypi_total,
+                "pypi_30d": row.pypi_30d,
+                "hf_total": row.hf_total,
+                "hf_30d": row.hf_30d,
+                "github_releases": row.github_releases,
+                "total": row.total,
+                "include_in_org_total": row.include_in_org_total,
+            }
+            for row in rows
+        },
+        "unmapped_hf": {
+            repo_id: {
+                "downloads_30d": counts.downloads_30d,
+                "downloads_all_time": counts.downloads_all_time,
+            }
+            for repo_id, counts in sorted(unmapped_hf.items())
+        },
+    }
+    (out_dir / "summary.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    (out_dir / "README.md").write_text(
+        render_markdown_report(rows, unmapped_hf, updated_utc=updated_utc),
+        encoding="utf-8",
+    )
+
+
+def print_table(rows: Sequence[RepoCounts], unmapped_hf: Mapping[str, HfModelCounts]) -> None:
+    """Print a compact summary table to stdout."""
+    org_pypi, org_hf, org_gh, org_total = compute_org_totals(rows, unmapped_hf)
+    print(f"{'Repository':24s} {'PyPI':>8s} {'HF':>8s} {'GH':>6s} {'Total':>9s} {'Badge':>8s}")
+    print("-" * 68)
+    for row in sorted(rows, key=lambda r: (not r.include_in_org_total, -r.total, r.slug)):
+        marker = "*" if not row.include_in_org_total else " "
+        print(
+            f"{row.slug + marker:24s} {row.pypi_total:8,d} {row.hf_total:8,d} "
+            f"{row.github_releases:6,d} {row.total:9,d} {format_count(row.total):>8s}"
+        )
+    print("-" * 68)
+    print(
+        f"{'ORG TOTAL (excl *)':24s} {org_pypi:8,d} {org_hf:8,d} "
+        f"{org_gh:6,d} {org_total:9,d} {format_count(org_total):>8s}"
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Write Shields.io JSON badges, history, summary.json and README.md here.",
+    )
+    parser.add_argument(
+        "--history",
+        type=Path,
+        default=None,
+        help="Path to an existing pypi_daily.json to preserve counts older than 180 days.",
+    )
+    parser.add_argument(
+        "--pypi-pause",
+        type=float,
+        default=0.25,
+        help="Seconds to pause between pypistats.org requests (default: 0.25).",
+    )
+    args = parser.parse_args(argv)
+
+    out_dir = cast(Path | None, args.out_dir)
+    history_path = cast(Path | None, args.history)
+    if history_path is None and out_dir is not None:
+        history_path = out_dir / "history" / "pypi_daily.json"
+
+    existing = load_pypi_history(history_path) if history_path is not None else {}
+    github_token = _resolve_github_token()
+    rows, history, unmapped_hf = collect_all(
+        existing_history=existing,
+        github_token=github_token,
+        pypi_pause_seconds=cast(float, args.pypi_pause),
+    )
+
+    if out_dir is not None:
+        updated_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+        write_outputs(out_dir, rows, history, unmapped_hf, updated_utc=updated_utc)
+
+    print_table(rows, unmapped_hf)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

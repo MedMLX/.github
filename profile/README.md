@@ -57,32 +57,54 @@ result = medmlx.run(
 
 ## Models
 
-| Category | Repository | medmlx ID | Task | Input |
-| :--- | :--- | :--- | :--- | :--- |
-| Segmentation | [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator` | Whole-body anatomy (TotalSegmentator v2) | CT |
-| Segmentation | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
-| Segmentation | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
-| Segmentation | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam` | Whole-head anatomy (SIAM v0.3) | Head MRI, CT |
-| Segmentation | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `mrsegmentator` | Multi-organ MRI segmentation* | MRI |
-| Segmentation | [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | `synthseg` | Brain segmentation and parcellation | Brain MRI, CT |
-| Segmentation | [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | `musclemap` | 113 muscle and bone structures (MuscleMap) | MRI, CT |
-| Segmentation | [swin-unetr-mlx](https://github.com/MedMLX/swin-unetr-mlx) | `swin-unetr` | 13 abdominal organs (SwinUNETR) | Contrast CT |
-| Segmentation | [segresnet-mlx](https://github.com/MedMLX/segresnet-mlx) | `segresnet-renal-cect` | Renal arteries, veins, ureters, tumors and parenchyma | Multiphase CT |
-| Segmentation | [unest-mlx](https://github.com/MedMLX/unest-mlx) | `unest` | Kidney cortex, medulla and collecting system (UNesT) | CT |
-| Segmentation | [flexray-mlx](https://github.com/MedMLX/flexray-mlx) | `flexray` | Radiograph anatomy | X-ray |
-| Segmentation | [flexible-unet-mlx](https://github.com/MedMLX/flexible-unet-mlx) | `flexible-unet` | Surgical tools | Endoscopy |
-| Prompted | [medsam2-mlx](https://github.com/MedMLX/medsam2-mlx) | `medsam2` | Box, point or mask prompts with propagation (MedSAM2) | 3D volumes, video frames |
-| Prompted | [biomedparse-mlx](https://github.com/MedMLX/biomedparse-mlx) | `biomedparse-v2` | Text prompts (BiomedParse v2) | 3D volumes, 2D images |
-| Prompted | [sam3-mlx](https://github.com/MedMLX/sam3-mlx) | `sam3` | Text, box or point prompts (SAM 3) | 2D images, video frames |
-| Detection | [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | `lung-nodule` | Lung nodule detection (MONAI RetinaNet) | Chest CT |
-| Vision-language | [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | `mlx-reason-ct` | CT reports and question answering (NV-Reason-CT) | CT |
-| Vision-language | [medmlx](https://github.com/MedMLX/medmlx) | `reason-ct-tools` | Nodule detection, MedSAM2 masks and CT report | Chest CT |
-| Vision-language | [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma` | Visual QA and image descriptions (MedGemma)* | 2D images |
-| Synthesis | [mlx-generate-ctmr](https://github.com/MedMLX/mlx-generate-ctmr) | `mlx-generate-ctmr-ct`, `-mr`, `-mr-brain` | Synthetic 3D CT and MRI (NV-Generate) | Label maps |
-| Synthesis | [lesiondiffusion-mlx](https://github.com/MedMLX/lesiondiffusion-mlx) | `lesiondiffusion` | Synthetic lesions (LesionDiffusion) | CT and organ mask |
-| Synthesis | [fdg-pet-ct-mlx](https://github.com/MedMLX/fdg-pet-ct-mlx) | `fdg-pet-ct` | Synthetic FDG PET (weight-free) | CT and organ labels |
-| Features | [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | `radimagenet-*` | Radiology image embeddings (RadImageNet) | 2D images |
-| Features | [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | `mlxradiomics` | Radiomics features and voxel maps (weight-free) | Image and label mask |
+### Segmentation
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator` | Whole-body anatomy (TotalSegmentator v2) | CT |
+| [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam` | Whole-head anatomy (SIAM v0.3) | Head MRI, CT |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `mrsegmentator` | Multi-organ MRI segmentation* | MRI |
+| [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | `synthseg` | Brain segmentation and parcellation | Brain MRI, CT |
+| [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | `musclemap` | 113 muscle and bone structures (MuscleMap) | MRI, CT |
+| [swin-unetr-mlx](https://github.com/MedMLX/swin-unetr-mlx) | `swin-unetr` | 13 abdominal organs (SwinUNETR) | Contrast CT |
+| [segresnet-mlx](https://github.com/MedMLX/segresnet-mlx) | `segresnet-renal-cect` | Renal arteries, veins, ureters, tumors and parenchyma | Multiphase CT |
+| [unest-mlx](https://github.com/MedMLX/unest-mlx) | `unest` | Kidney cortex, medulla and collecting system (UNesT) | CT |
+| [flexray-mlx](https://github.com/MedMLX/flexray-mlx) | `flexray` | Radiograph anatomy | X-ray |
+| [flexible-unet-mlx](https://github.com/MedMLX/flexible-unet-mlx) | `flexible-unet` | Surgical tools | Endoscopy |
+
+### Prompted segmentation
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [medsam2-mlx](https://github.com/MedMLX/medsam2-mlx) | `medsam2` | Box, point or mask prompts with propagation (MedSAM2) | 3D volumes, video frames |
+| [biomedparse-mlx](https://github.com/MedMLX/biomedparse-mlx) | `biomedparse-v2` | Text prompts (BiomedParse v2) | 3D volumes, 2D images |
+| [sam3-mlx](https://github.com/MedMLX/sam3-mlx) | `sam3` | Text, box or point prompts (SAM 3) | 2D images, video frames |
+
+### Detection & vision-language
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | `lung-nodule` | Lung nodule detection (MONAI RetinaNet) | Chest CT |
+| [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | `mlx-reason-ct` | CT reports and question answering (NV-Reason-CT) | CT |
+| [medmlx](https://github.com/MedMLX/medmlx) | `reason-ct-tools` | Nodule detection, MedSAM2 masks and CT report | Chest CT |
+| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma` | Visual QA and image descriptions (MedGemma)* | 2D images |
+
+### Synthesis
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [mlx-generate-ctmr](https://github.com/MedMLX/mlx-generate-ctmr) | `mlx-generate-ctmr-ct`, `-mr`, `-mr-brain` | Synthetic 3D CT and MRI (NV-Generate) | Label maps |
+| [lesiondiffusion-mlx](https://github.com/MedMLX/lesiondiffusion-mlx) | `lesiondiffusion` | Synthetic lesions (LesionDiffusion) | CT and organ mask |
+| [fdg-pet-ct-mlx](https://github.com/MedMLX/fdg-pet-ct-mlx) | `fdg-pet-ct` | Synthetic FDG PET (weight-free) | CT and organ labels |
+
+### Features
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | `radimagenet-*` | Radiology image embeddings (RadImageNet) | 2D images |
+| [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | `mlxradiomics` | Radiomics features and voxel maps (weight-free) | Image and label mask |
 
 \* Requires a local `weights_path` folder.
 

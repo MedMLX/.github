@@ -337,16 +337,18 @@ def build_banners() -> None:
     """Write profile banners with a horizontal wordmark and synthetic CT image."""
     W, H, R = 1600, 480, 28
     for theme, t in THEMES.items():
+        sub_fill = GRAY if theme == "dark" else "#48484D"
+        sec_fill = "#C4C4C9" if theme == "dark" else "#48484D"
         body = [f'<clipPath id="r"><rect width="{W}" height="{H}" rx="{R}"/></clipPath>',
                 f'<rect width="{W}" height="{H}" rx="{R}" fill="{t["bg"]}"/>',
                 f'<g clip-path="url(#r)">{voxel_field(theme, W, H, 18, 1250, 240, 620, air_fade=(540, 1000, 0.08))}</g>']
-        logo, _ = wordmark(theme, 96, 210, 82)
+        logo, _ = wordmark(theme, 96, 206, 82)
         body.extend([
             logo,
-            text("Native medical imaging models", 96, 280, 31, t["fg"])[0],
-            text("on Apple Silicon", 96, 321, 31, t["muted"])[0],
-            text("segmentation · detection · generation", 96, 373, 18,
-                 t["muted"], kind="mono")[0],
+            text("Native medical imaging models", 96, 276, 31, t["fg"])[0],
+            text("on Apple Silicon", 96, 317, 31, sec_fill)[0],
+            text("segmentation · detection · synthesis · vision-language · radiomics",
+                 96, 370, 16, sub_fill, kind="mono")[0],
         ])
 
         write(f"banner-{theme}.svg", svg_doc(W, H, "".join(body), "MedMLX: native medical imaging models on Apple Silicon"),

@@ -6,6 +6,7 @@ import json
 import tempfile
 import unittest
 from collections.abc import Mapping
+from datetime import date
 from pathlib import Path
 
 import downloads
@@ -38,6 +39,11 @@ class DownloadsTests(unittest.TestCase):
                 "2026-12-07": 40,
             },
         )
+
+    def test_recent_counts_use_calendar_days(self) -> None:
+        daily = {"2026-10-01": 70, "2026-11-07": 40, "2026-11-08": 8,
+                 "2026-12-07": 2, "2026-12-08": 19}
+        self.assertEqual(downloads.sum_recent_days(daily, through=date(2026, 12, 7)), 10)
 
     def test_collect_all_splits_medmlx_core_and_computes_org_totals(self) -> None:
         specs = (

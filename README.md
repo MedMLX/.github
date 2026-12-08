@@ -35,7 +35,8 @@ The command overwrites the generated brand assets, including the organization
 social card. See the [brand guide](brand/README.md#regenerating) for individual
 repository cards and their output directory.
 
-Run `make qa` for local lint and type checks. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+Run `make qa` for lint and type checks. Pyright requires Node.js on `PATH`.
+See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
 ## License
 

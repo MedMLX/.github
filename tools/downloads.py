@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal, cast
 
@@ -413,12 +413,11 @@ def merge_pypi_history(
     return merged
 
 
-def sum_recent_days(daily: Mapping[str, int], *, window_days: int = 30) -> int:
-    """Sum the most recent ``window_days`` dates recorded in a daily download map."""
-    if not daily:
-        return 0
-    ordered = sorted(daily.items())
-    return sum(count for _, count in ordered[-window_days:])
+def sum_recent_days(daily: Mapping[str, int], *, through: date, window_days: int = 30) -> int:
+    """Count downloads in the last complete UTC calendar days, including ``through``."""
+    start = (through - timedelta(days=window_days - 1)).isoformat()
+    end = through.isoformat()
+    return sum(count for day, count in daily.items() if start <= day <= end)
 
 
 def load_pypi_history(path: Path) -> dict[str, dict[str, int]]:
@@ -480,13 +479,14 @@ def collect_all(
 
     merged_history = merge_pypi_history(prior, fresh_pypi)
 
+    through = datetime.now(UTC).date() - timedelta(days=1)
     mapped_hf: set[str] = set()
     rows: list[RepoCounts] = []
     for spec in specs:
         mapped_hf.update(spec.hf_repos)
         daily = merged_history.get(spec.pypi, {})
         pypi_total = sum(daily.values())
-        pypi_30d = sum_recent_days(daily, window_days=30)
+        pypi_30d = sum_recent_days(daily, through=through)
 
         hf_total = sum(
             hf_counts[repo].downloads_all_time for repo in spec.hf_repos if repo in hf_counts

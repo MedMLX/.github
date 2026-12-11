@@ -1,24 +1,8 @@
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../brand/banner-dark.svg">
-    <img alt="MedMLX: native medical imaging models on Apple Silicon" src="../brand/banner-light.svg" width="100%">
-  </picture>
-</p>
+<img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://raw.githubusercontent.com/MedMLX/.github/main/brand/medmlx.png" width="100%">
 
-Medical imaging models reimplemented in [MLX](https://github.com/ml-explore/mlx) for local inference on Apple Silicon, with one [Python API, CLI, and MCP server](https://github.com/MedMLX/medmlx).
+Run published models in [MLX](https://github.com/ml-explore/mlx) through one Python API, command line or MCP server.
 
-[![PyPI](https://img.shields.io/pypi/v/medmlx)](https://pypi.org/project/medmlx/)
-[![Python](https://img.shields.io/badge/python-3.13-blue)](https://pypi.org/project/medmlx/)
-[![Downloads](https://raw.githubusercontent.com/MedMLX/.github/badges/medmlx-org.svg)](https://github.com/MedMLX/.github/blob/badges/README.md)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue)](https://github.com/MedMLX/medmlx/blob/main/LICENSE)
-[![Apple Silicon](https://img.shields.io/badge/Apple_Silicon-MLX-black?logo=apple)](https://github.com/ml-explore/mlx)
-[![medRxiv](https://img.shields.io/badge/medRxiv-2026-A51C30)](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
-
-[Website](https://medmlx.org) · [Hugging Face](https://huggingface.co/MedMLX) · [Python API, CLI & MCP](https://github.com/MedMLX/medmlx) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1) · [Offline setup](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
-
-<img alt="MedMLX outputs across CT, PET/CT, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
-
-## Get started
+[Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [Python API](https://medmlx.org/python/) · [MCP guide](https://medmlx.org/mcp/) · [Weights](https://huggingface.co/MedMLX) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1) · [Offline setup](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
 
 Requires Apple Silicon, Metal, Python 3.13, and [uv](https://docs.astral.sh/uv/).
 Install MedMLX and test on a sample abdominal CT:
@@ -56,6 +40,8 @@ result = medmlx.run(
 ```
 
 ## Models
+
+<img alt="MedMLX outputs across CT, PET/CT, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
 
 ### Segmentation
 
@@ -116,6 +102,8 @@ result = medmlx.run(
 - [Share your work](https://github.com/MedMLX/.github/discussions/categories/show-and-tell) with MedMLX.
 
 ## Cite & notices
+
+[Image credits](https://medmlx.org/assets/hero/credits.html)
 
 Sandoval J, Sandoval A Jr, Saleem A. MedMLX: On-Device Medical Imaging AI for Apple Silicon. *medRxiv*. 2026. [doi:10.64898/2026.10.28.26366762](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
 

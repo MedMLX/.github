@@ -4,9 +4,7 @@ Community support, organization profile and shared branding for native medical i
 
 [Organization](https://github.com/MedMLX) · [Website](https://medmlx.org) · [Hugging Face](https://huggingface.co/MedMLX)
 
-![MedMLX branding.](brand/banner-dark.png)
-
-*MedMLX branding.*
+![MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps.](brand/medmlx.png)
 
 ## Edit
 

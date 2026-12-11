@@ -3,6 +3,12 @@
 MedMLX-authored profile, brand assets and tools are licensed under
 [Apache-2.0](LICENSE). The following third-party materials retain their own terms.
 
+## Profile images
+
+The profile banner combines SIAM labels on OpenNeuro ds000001, TotalSegmentator
+surfaces from autoPET-III-Lite and Radiomics maps from AMOS22. See the
+[dataset sources, authors, licenses and display methods](https://medmlx.org/assets/hero/credits.html).
+
 ## IBM Plex
 
 The brand renderer uses IBM Plex Sans and IBM Plex Mono from

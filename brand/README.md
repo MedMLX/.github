@@ -11,7 +11,8 @@ The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask
 | `mark.svg`, `mark.png` | Mark on a rounded tile |
 | `mark-on-dark.svg`, `mark-on-light.svg` | Mark without a tile |
 | `lockup-on-dark.svg`, `lockup-on-light.svg` | Mark and wordmark, with PNGs at 240 px tall |
-| `banner-dark.svg`, `banner-light.svg` | Organization profile header with a horizontal wordmark directly on the background, with PNGs at 1600 × 480 |
+| `medmlx.png` | Shared GitHub and Hugging Face profile banner with SIAM, TotalSegmentator and Radiomics outputs, 1600 × 480. [Image credits](https://medmlx.org/assets/hero/credits.html) |
+| `banner-dark.svg`, `banner-light.svg` | Synthetic CT header with a horizontal wordmark directly on the background, with PNGs at 1600 × 480 |
 | `social/` | Repository social preview images, 1280 × 640 |
 
 ## Color
@@ -44,7 +45,7 @@ IBM Plex Sans SemiBold for the wordmark and titles, IBM Plex Sans Regular for bo
 
 ## Banner image
 
-The CT slice in the banner and social cards is synthetic. `tools/phantom.py` draws it from hand-placed ellipses and uses no patient data. The white region (black on light) is a liver mask. Its center voxel and four neighbors repeat the mark. The light version prints the slice as a negative.
+`tools/phantom.py` draws the CT slice in the light and dark SVG banners from hand-placed ellipses. The white region (black on light) is a liver mask. Its center voxel and four neighbors repeat the mark. The light version prints the slice as a negative.
 
 ## Regenerating
 

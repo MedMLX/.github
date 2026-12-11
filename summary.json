@@ -1,9 +1,9 @@
 {
   "org_total": {
-    "github_releases": 211,
+    "github_releases": 227,
     "huggingface": 908,
-    "pypi": 32457,
-    "total": 33576
+    "pypi": 32622,
+    "total": 33757
   },
   "repos": {
     "biomedparse-mlx": {
@@ -15,10 +15,10 @@
       ],
       "hf_total": 16,
       "include_in_org_total": true,
-      "pypi_30d": 461,
+      "pypi_30d": 464,
       "pypi_package": "biomedparse-mlx",
-      "pypi_total": 1224,
-      "total": 1246
+      "pypi_total": 1234,
+      "total": 1256
     },
     "fdg-pet-ct-mlx": {
       "github_releases": 6,
@@ -27,10 +27,10 @@
       "hf_repos": [],
       "hf_total": 0,
       "include_in_org_total": true,
-      "pypi_30d": 431,
+      "pypi_30d": 424,
       "pypi_package": "fdg-pet-ct-mlx",
-      "pypi_total": 1189,
-      "total": 1195
+      "pypi_total": 1191,
+      "total": 1197
     },
     "flexible-unet-mlx": {
       "github_releases": 6,
@@ -41,10 +41,10 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 489,
+      "pypi_30d": 486,
       "pypi_package": "flexible-unet-mlx",
-      "pypi_total": 1235,
-      "total": 1258
+      "pypi_total": 1239,
+      "total": 1262
     },
     "flexray-mlx": {
       "github_releases": 6,
@@ -55,10 +55,10 @@
       ],
       "hf_total": 19,
       "include_in_org_total": true,
-      "pypi_30d": 441,
+      "pypi_30d": 439,
       "pypi_package": "flexray-mlx",
-      "pypi_total": 1178,
-      "total": 1203
+      "pypi_total": 1183,
+      "total": 1208
     },
     "lesiondiffusion-mlx": {
       "github_releases": 20,
@@ -69,10 +69,10 @@
       ],
       "hf_total": 20,
       "include_in_org_total": true,
-      "pypi_30d": 515,
+      "pypi_30d": 507,
       "pypi_package": "lesiondiffusion-mlx",
-      "pypi_total": 1561,
-      "total": 1601
+      "pypi_total": 1564,
+      "total": 1604
     },
     "lung-nodule-mlx": {
       "github_releases": 6,
@@ -83,22 +83,22 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 438,
+      "pypi_30d": 431,
       "pypi_package": "lung-nodule-mlx",
-      "pypi_total": 1167,
-      "total": 1190
+      "pypi_total": 1169,
+      "total": 1192
     },
     "med-vlm-mlx": {
-      "github_releases": 7,
+      "github_releases": 11,
       "github_repo": "med-vlm-mlx",
       "hf_30d": 0,
       "hf_repos": [],
       "hf_total": 0,
       "include_in_org_total": true,
-      "pypi_30d": 278,
+      "pypi_30d": 273,
       "pypi_package": "med-vlm-mlx",
       "pypi_total": 985,
-      "total": 992
+      "total": 996
     },
     "medmlx": {
       "github_releases": 26,
@@ -107,22 +107,22 @@
       "hf_repos": [],
       "hf_total": 0,
       "include_in_org_total": true,
-      "pypi_30d": 1425,
+      "pypi_30d": 1252,
       "pypi_package": "medmlx",
-      "pypi_total": 2498,
-      "total": 2524
+      "pypi_total": 2500,
+      "total": 2526
     },
     "medmlx-core": {
-      "github_releases": 12,
+      "github_releases": 14,
       "github_repo": "medmlx",
       "hf_30d": 0,
       "hf_repos": [],
       "hf_total": 0,
       "include_in_org_total": false,
-      "pypi_30d": 1548,
+      "pypi_30d": 1551,
       "pypi_package": "medmlx-core",
-      "pypi_total": 3147,
-      "total": 3159
+      "pypi_total": 3171,
+      "total": 3185
     },
     "medsam2-mlx": {
       "github_releases": 7,
@@ -134,13 +134,13 @@
       ],
       "hf_total": 31,
       "include_in_org_total": true,
-      "pypi_30d": 496,
+      "pypi_30d": 492,
       "pypi_package": "medsam2-mlx",
-      "pypi_total": 1467,
-      "total": 1505
+      "pypi_total": 1473,
+      "total": 1511
     },
     "mlx-generate-ctmr": {
-      "github_releases": 11,
+      "github_releases": 13,
       "github_repo": "mlx-generate-ctmr",
       "hf_30d": 17,
       "hf_repos": [
@@ -148,10 +148,10 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 610,
+      "pypi_30d": 513,
       "pypi_package": "mlx-generate-ctmr",
-      "pypi_total": 1208,
-      "total": 1236
+      "pypi_total": 1212,
+      "total": 1242
     },
     "mlx-radiomics": {
       "github_releases": 15,
@@ -160,10 +160,10 @@
       "hf_repos": [],
       "hf_total": 0,
       "include_in_org_total": true,
-      "pypi_30d": 615,
+      "pypi_30d": 594,
       "pypi_package": "mlxradiomics",
-      "pypi_total": 1606,
-      "total": 1621
+      "pypi_total": 1608,
+      "total": 1623
     },
     "mlx-reason-ct": {
       "github_releases": 12,
@@ -174,13 +174,13 @@
       ],
       "hf_total": 326,
       "include_in_org_total": true,
-      "pypi_30d": 708,
+      "pypi_30d": 634,
       "pypi_package": "mlx-reason-ct",
-      "pypi_total": 1937,
-      "total": 2275
+      "pypi_total": 1944,
+      "total": 2282
     },
     "mlx-segment-ct": {
-      "github_releases": 6,
+      "github_releases": 8,
       "github_repo": "mlx-segment-ct",
       "hf_30d": 33,
       "hf_repos": [
@@ -189,10 +189,10 @@
       ],
       "hf_total": 33,
       "include_in_org_total": true,
-      "pypi_30d": 476,
+      "pypi_30d": 474,
       "pypi_package": "mlx-segment-ct",
-      "pypi_total": 1449,
-      "total": 1488
+      "pypi_total": 1454,
+      "total": 1495
     },
     "musclemap-mlx": {
       "github_releases": 2,
@@ -203,10 +203,10 @@
       ],
       "hf_total": 197,
       "include_in_org_total": true,
-      "pypi_30d": 658,
+      "pypi_30d": 734,
       "pypi_package": "musclemap-mlx",
-      "pypi_total": 658,
-      "total": 857
+      "pypi_total": 734,
+      "total": 933
     },
     "nnunet-mlx": {
       "github_releases": 12,
@@ -221,10 +221,10 @@
       ],
       "hf_total": 83,
       "include_in_org_total": true,
-      "pypi_30d": 808,
+      "pypi_30d": 706,
       "pypi_package": "nnunet-mlx",
-      "pypi_total": 2013,
-      "total": 2108
+      "pypi_total": 2017,
+      "total": 2112
     },
     "radimagenet-mlx": {
       "github_releases": 8,
@@ -235,10 +235,10 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 485,
+      "pypi_30d": 479,
       "pypi_package": "radimagenet-mlx",
-      "pypi_total": 1270,
-      "total": 1295
+      "pypi_total": 1272,
+      "total": 1297
     },
     "sam3-mlx": {
       "github_releases": 4,
@@ -249,10 +249,10 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 1004,
+      "pypi_30d": 913,
       "pypi_package": "sam3-mlx",
-      "pypi_total": 2294,
-      "total": 2315
+      "pypi_total": 2307,
+      "total": 2328
     },
     "segresnet-mlx": {
       "github_releases": 8,
@@ -263,13 +263,13 @@
       ],
       "hf_total": 16,
       "include_in_org_total": true,
-      "pypi_30d": 963,
+      "pypi_30d": 937,
       "pypi_package": "segresnet-mlx",
       "pypi_total": 1931,
       "total": 1955
     },
     "swin-unetr-mlx": {
-      "github_releases": 12,
+      "github_releases": 14,
       "github_repo": "swin-unetr-mlx",
       "hf_30d": 17,
       "hf_repos": [
@@ -277,13 +277,13 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 487,
+      "pypi_30d": 480,
       "pypi_package": "swin-unetr-mlx",
-      "pypi_total": 1232,
-      "total": 1261
+      "pypi_total": 1236,
+      "total": 1267
     },
     "synthseg-mlx": {
-      "github_releases": 6,
+      "github_releases": 8,
       "github_repo": "synthseg-mlx",
       "hf_30d": 31,
       "hf_repos": [
@@ -291,10 +291,10 @@
       ],
       "hf_total": 31,
       "include_in_org_total": true,
-      "pypi_30d": 495,
+      "pypi_30d": 493,
       "pypi_package": "synthseg-mlx",
-      "pypi_total": 1365,
-      "total": 1402
+      "pypi_total": 1369,
+      "total": 1408
     },
     "totalsegmentator-mlx": {
       "github_releases": 19,
@@ -305,13 +305,13 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 769,
+      "pypi_30d": 678,
       "pypi_package": "totalsegmentator-mlx",
-      "pypi_total": 1904,
-      "total": 1940
+      "pypi_total": 1909,
+      "total": 1945
     },
     "unest-mlx": {
-      "github_releases": 6,
+      "github_releases": 10,
       "github_repo": "unest-mlx",
       "hf_30d": 17,
       "hf_repos": [
@@ -319,12 +319,12 @@
       ],
       "hf_total": 17,
       "include_in_org_total": true,
-      "pypi_30d": 450,
+      "pypi_30d": 448,
       "pypi_package": "unest-mlx",
-      "pypi_total": 1086,
-      "total": 1109
+      "pypi_total": 1091,
+      "total": 1118
     }
   },
   "unmapped_hf": {},
-  "updated_utc": "2026-12-10 22:31 UTC"
+  "updated_utc": "2026-12-11 06:27 UTC"
 }

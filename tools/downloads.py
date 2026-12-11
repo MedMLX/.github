@@ -24,8 +24,8 @@ from pathlib import Path
 from typing import Literal, cast
 
 ORG = "MedMLX"
-BADGE_COLOR = "brightgreen"
-BADGE_HEX_COLOR = "#4c1"
+BADGE_COLOR = "555555"
+BADGE_HEX_COLOR = f"#{BADGE_COLOR}"
 BADGE_CACHE_SECONDS = 3600
 USER_AGENT = "medmlx-downloads-badges"
 

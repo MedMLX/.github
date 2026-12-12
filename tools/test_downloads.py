@@ -8,6 +8,7 @@ import unittest
 from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
+from threading import Barrier
 
 import downloads
 
@@ -44,6 +45,30 @@ class DownloadsTests(unittest.TestCase):
         daily = {"2026-10-01": 70, "2026-11-07": 40, "2026-11-08": 8,
                  "2026-12-07": 2, "2026-12-08": 19}
         self.assertEqual(downloads.sum_recent_days(daily, through=date(2026, 12, 7)), 10)
+
+    def test_collect_all_overlaps_services_and_preserves_pypi_pacing(self) -> None:
+        specs = (
+            downloads.RepoSpec("medmlx", "medmlx", "medmlx", ()),
+            downloads.RepoSpec("medmlx-core", "medmlx", "medmlx-core", ()),
+        )
+        first_requests = Barrier(2, timeout=5)
+        releases: list[str] = []
+        pauses: list[float] = []
+
+        def get(url: str, headers: Mapping[str, str] | None) -> object:
+            if "api.github.com" in url:
+                releases.append(url)
+                first_requests.wait()
+                return []
+            if "pypistats.org" in url:
+                if "/medmlx/" in url:
+                    first_requests.wait()
+                return {"data": []}
+            return []
+
+        downloads.collect_all(specs=specs, get_json=get, sleep=pauses.append)
+        self.assertEqual(len(releases), 1)
+        self.assertEqual(pauses, [0.25])
 
     def test_collect_all_splits_medmlx_core_and_computes_org_totals(self) -> None:
         specs = (

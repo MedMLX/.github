@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -452,30 +453,32 @@ def collect_all(
 
     hf_counts = fetch_hf_counts(fetcher)
 
-    gh_cache: dict[str, tuple[int, int]] = {}
-    for spec in specs:
-        if spec.github_repo not in gh_cache:
-            gh_cache[spec.github_repo] = fetch_github_release_downloads(
-                spec.github_repo,
-                fetcher,
-                github_token=github_token,
-            )
+    def release_counts() -> dict[str, tuple[int, int]]:
+        repositories = dict.fromkeys(spec.github_repo for spec in specs)
+        return {
+            repo: fetch_github_release_downloads(repo, fetcher, github_token=github_token)
+            for repo in repositories
+        }
 
-    fresh_pypi: dict[str, dict[str, int]] = {}
-    prior = existing_history or {}
-    for idx, spec in enumerate(specs):
-        if idx > 0 and pypi_pause_seconds > 0:
-            sleep(pypi_pause_seconds)
-        try:
-            fresh_pypi[spec.pypi] = fetch_pypi_daily(spec.pypi, fetcher)
-        except Exception as error:
-            if spec.pypi in prior:
-                print(
-                    f"warning: keeping cached PyPI history for {spec.pypi}: {error}",
-                    file=sys.stderr,
-                )
-            else:
-                raise
+    # Overlap independent hosts. Each host still receives one request at a time.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        releases = pool.submit(release_counts)
+        fresh_pypi: dict[str, dict[str, int]] = {}
+        prior = existing_history or {}
+        for idx, spec in enumerate(specs):
+            if idx > 0 and pypi_pause_seconds > 0:
+                sleep(pypi_pause_seconds)
+            try:
+                fresh_pypi[spec.pypi] = fetch_pypi_daily(spec.pypi, fetcher)
+            except Exception as error:
+                if spec.pypi in prior:
+                    print(
+                        f"warning: keeping cached PyPI history for {spec.pypi}: {error}",
+                        file=sys.stderr,
+                    )
+                else:
+                    raise
+        gh_cache = releases.result()
 
     merged_history = merge_pypi_history(prior, fresh_pypi)
 

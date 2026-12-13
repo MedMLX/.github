@@ -2,9 +2,30 @@
 
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import cairosvg
-from make_brand import svg_doc
+from make_brand import OUT, main, svg_doc
+
+
+class SocialPreviewTest(unittest.TestCase):
+    def test_repository_previews_share_one_export_directory(self) -> None:
+        files = {
+            ".github": "MedMLX.png",
+            "medmlx": "medmlx-package.png",
+            "mlx-segment-ct": "mlx-segment-ct.png",
+        }
+        with TemporaryDirectory() as work:
+            for repo in files:
+                with patch("sys.argv", ["make_brand.py", "social", repo, "--out", work]):
+                    main()
+            self.assertEqual(len({p.name.casefold() for p in Path(work).iterdir()}), len(files))
+            for filename in files.values():
+                png = (Path(work) / filename).read_bytes()
+                self.assertEqual(png, (OUT / "social" / filename).read_bytes())
+                self.assertLess(len(png), 1_000_000)
 
 
 class SvgTitleTest(unittest.TestCase):

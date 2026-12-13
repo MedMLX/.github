@@ -1,7 +1,7 @@
 """Build the MedMLX brand assets in brand/.
 
     python tools/make_brand.py
-        mark, lockups, avatar, profile banners, org social card
+        mark, lockups, avatar and profile banners
 
     python tools/make_brand.py social REPO "Description"
         social preview card for one repository
@@ -16,6 +16,7 @@ so the SVGs render the same without the fonts installed.
 """
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -31,6 +32,13 @@ from textpath import cap_height, text_path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "brand"
+# Keep the profile and the Python package distinct on case-insensitive filesystems.
+SOCIAL_ARTWORK = {
+    "MedMLX": "MedMLX.png",
+    ".github": "MedMLX.png",
+    "medmlx": "medmlx-package.png",
+    "mlx-segment-ct": "mlx-segment-ct.png",
+}
 FONT_DIR = Path(__file__).parent / ".fonts"
 FONT_URLS = {
     "sans": "https://github.com/google/fonts/raw/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf",
@@ -361,11 +369,18 @@ def social_card(
 ) -> None:
     """Render a 1280 x 640 repository social preview card to ``path`` as a PNG.
 
-    The card named ``MedMLX`` is the organization card with a fixed tagline; any
-    other name is shown as the title with ``description`` wrapped to at most three
-    lines. ``footer`` replaces the default ``github.com/MedMLX/<name>`` text.
+    The default previews use original artwork where available. Generated
+    repository cards show the title and up to three lines of description.
+    ``footer`` replaces the default ``github.com/MedMLX/<name>`` text.
     Creates parent directories and replaces an existing PNG.
     """
+    if name in SOCIAL_ARTWORK and theme == "dark" and footer is None:
+        artwork = OUT / "social" / SOCIAL_ARTWORK[name]
+        if path.resolve() != artwork.resolve():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(artwork, path)
+        return
+
     W, H = 1280, 640
     t = THEMES[theme]
     body = [f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
@@ -397,7 +412,6 @@ def build_all() -> None:
     build_marks()
     build_github_avatar()
     build_banners()
-    social_card("MedMLX", None, OUT / "social" / "MedMLX.png")
 
 
 def main() -> None:
@@ -426,7 +440,11 @@ def main() -> None:
     else:
         p.error("social needs REPO or --org")
     for r in repos:
-        social_card(r["name"], r["description"], a.out / f"{r['name']}.png", footer=a.footer)
+        name = r["name"]
+        filename = SOCIAL_ARTWORK.get(name, f"{name}.png")
+        if a.footer is not None and name in SOCIAL_ARTWORK and a.out.resolve() == (OUT / "social").resolve():
+            p.error("use --out DIR for a custom footer to preserve the original artwork")
+        social_card(name, r["description"], a.out / filename, footer=a.footer)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,12 @@
-<img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://raw.githubusercontent.com/MedMLX/.github/main/brand/medmlx.png" width="100%">
+<div align="center">
+
+<a href="https://medmlx.org/"><img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://raw.githubusercontent.com/MedMLX/.github/main/brand/medmlx.png" width="100%"></a>
 
 Run published models in [MLX](https://github.com/ml-explore/mlx) through one Python API, command line or MCP server.
 
-[Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [Python API](https://medmlx.org/python/) · [MCP guide](https://medmlx.org/mcp/) · [Weights](https://huggingface.co/MedMLX) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1) · [Offline setup](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
+[Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [Python API](https://medmlx.org/python/) · [MCP guide](https://medmlx.org/mcp/) · [Weights](https://huggingface.co/MedMLX) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
+
+</div>
 
 Requires Apple Silicon, Metal, Python 3.13, and [uv](https://docs.astral.sh/uv/).
 Install MedMLX and test on a sample abdominal CT:
@@ -17,15 +21,18 @@ medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
 
 The mask is written to `~/medmlx-work/segment-ct/`. Weights download on first
 use and reuse the cache offline. Run `medmlx models` to list installed models,
-`medmlx describe <model>` for inputs, or `medmlx setup --all` to pre-download;
-the [setup guide](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
-covers offline weights.
+`medmlx describe <model>` for inputs, or `medmlx setup --all` to pre-download
+automatic weights for installed models; the
+[setup guide](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
+covers offline and manual weights.
 
 **MCP server** (Claude Code / Codex — see the [MCP guide](https://github.com/MedMLX/medmlx/blob/main/docs/mcp.md)):
 
 ```sh
 claude mcp add --scope user medmlx -- "$(uv tool dir --bin --color never)/medmlx" serve --root "$HOME/medmlx-work"
 ```
+
+`--root` sets the working directory for relative paths and does not restrict file access; add `--restrict-root` to reject path arguments outside that folder.
 
 **Python:**
 
@@ -41,7 +48,7 @@ result = medmlx.run(
 
 ## Models
 
-<img alt="MedMLX outputs across CT, PET/CT, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
+<img alt="MedMLX outputs across CT, simulated FDG PET, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
 
 ### Segmentation
 
@@ -51,6 +58,7 @@ result = medmlx.run(
 | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam` | Whole-head anatomy (SIAM v0.3) | Head MRI, CT |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam-v4` | Whole-head tissue cascade (1 mm → 0.5 mm) and sub-region parcellation (SIAM v0.4) | Head MRI, CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `mrsegmentator` | Multi-organ MRI segmentation* | MRI |
 | [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | `synthseg` | Brain segmentation and parcellation | Brain MRI, CT |
 | [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | `musclemap` | 113 muscle and bone structures (MuscleMap) | MRI, CT |
@@ -75,7 +83,8 @@ result = medmlx.run(
 | [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | `lung-nodule` | Lung nodule detection (MONAI RetinaNet) | Chest CT |
 | [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | `mlx-reason-ct` | CT reports and question answering (NV-Reason-CT) | CT |
 | [medmlx](https://github.com/MedMLX/medmlx) | `reason-ct-tools` | Nodule detection, MedSAM2 masks and CT report | Chest CT |
-| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma` | Visual QA and image descriptions (MedGemma)* | 2D images |
+| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma` | Visual QA and image descriptions (MedGemma 1 and 1.5)* | 2D images |
+| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma-2` | Visual QA and image descriptions (MedGemma 2 E4B and 26B-A4B)* | 2D images |
 
 ### Synthesis
 
@@ -92,7 +101,7 @@ result = medmlx.run(
 | [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | `radimagenet-*` | Radiology image embeddings (RadImageNet) | 2D images |
 | [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | `mlxradiomics` | Radiomics features and voxel maps (weight-free) | Image and label mask |
 
-\* Requires a local `weights_path` folder.
+\* Requires a local `weights_path` folder. `medgemma` and `medgemma-2` are not included in `medmlx[all]` and install separately through [`med-vlm-mlx`](https://github.com/MedMLX/medmlx/blob/main/docs/medvlm-bridge.md).
 
 ## Community
 
@@ -124,5 +133,5 @@ Sandoval J, Sandoval A Jr, Saleem A. MedMLX: On-Device Medical Imaging AI for Ap
 </details>
 
 Maintained by the [AIR lab](https://ai-ir.org/) at the University of Texas Medical Branch.
-Code is Apache-2.0 (`med-vlm-mlx` is MIT); model weights and datasets retain their own terms.
+Individual repositories, third-party components, model weights and datasets retain their own licenses and notices; see each repository's `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 MedMLX is research software and is not a medical device; model outputs require human review.

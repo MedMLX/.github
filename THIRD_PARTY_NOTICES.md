@@ -6,7 +6,10 @@ MedMLX-authored profile, brand assets and tools are licensed under
 ## Profile images
 
 The profile banner combines SIAM labels on OpenNeuro ds000001, TotalSegmentator
-surfaces from autoPET-III-Lite and Radiomics maps from AMOS22. See the
+surfaces from autoPET-III-Lite and Radiomics maps from AMOS22.
+The repository previews use SIAM (OpenNeuro ds000001, CC0), VISTA-3D
+(AMOS22, CC BY-SA 4.0) and TotalSegmentator (autoPET-III-Lite, CC BY-NC 4.0).
+See the
 [dataset sources, authors, licenses and display methods](https://medmlx.org/assets/hero/credits.html).
 
 ## IBM Plex

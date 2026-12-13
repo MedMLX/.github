@@ -4,11 +4,13 @@ sdk: static
 app_file: index.html
 ---
 
-<img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://huggingface.co/spaces/MedMLX/README/resolve/main/medmlx.png" width="100%">
+<a href="https://medmlx.org/"><img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://huggingface.co/spaces/MedMLX/README/resolve/main/medmlx.png" width="100%"></a>
 
-Run published imaging models locally with [MLX](https://github.com/ml-explore/mlx). Choose a model below for weights, sample outputs and code.
+Run published imaging models locally with [MLX](https://github.com/ml-explore/mlx). Select an image below for model weights and code.
 
-[Website](https://medmlx.org) · [GitHub](https://github.com/MedMLX) · [Models](https://huggingface.co/MedMLX/models) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
+[Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [GitHub](https://github.com/MedMLX) · [Weights](https://huggingface.co/MedMLX/models) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
+
+<a href="https://huggingface.co/MedMLX/musclemap-mlx"><img src="https://medmlx.org/assets/hero/catalog-musclemap-mlx-compact.webp" alt="MuscleMap. Muscle and bone labels on CT" width="25%"></a><a href="https://huggingface.co/MedMLX/synthseg-mlx"><img src="https://medmlx.org/assets/hero/catalog-synthseg-mlx-compact.webp" alt="SynthSeg. Brain MRI labels" width="25%"></a><a href="https://huggingface.co/MedMLX/segresnet-renal-cect-mlx"><img src="https://medmlx.org/assets/hero/catalog-segresnet-mlx-compact.webp" alt="SegResNet. Renal structures on CT" width="25%"></a><a href="https://huggingface.co/MedMLX/flexray-mlx"><img src="https://medmlx.org/assets/hero/catalog-flexray-mlx-compact.webp" alt="FleXray. Rib labels on a chest radiograph" width="25%"></a>
 
 ```sh
 uv tool install --python 3.13 "medmlx[all,mcp]"
@@ -17,6 +19,4 @@ medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
 
 Weights download automatically on first use. Run `medmlx models` to list every installed model, or connect `medmlx serve` as an MCP server.
 
-<img alt="MedMLX outputs across CT, PET/CT, radiographs, endoscopy and MRI" src="https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg" width="100%">
-
-[Image credits](https://medmlx.org/assets/hero/credits.html)
+[More examples](https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg) · [Image credits](https://medmlx.org/assets/hero/credits.html)

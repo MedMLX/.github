@@ -132,6 +132,7 @@ REPOS: tuple[RepoSpec, ...] = (
             "MedMLX/siam",
         ),
     ),
+    RepoSpec("merlin-mlx", "merlin-mlx", "merlin-mlx", ("MedMLX/merlin",)),
     RepoSpec("radimagenet-mlx", "radimagenet-mlx", "radimagenet-mlx", ("MedMLX/radimagenet-mlx",)),
     RepoSpec("sam3-mlx", "sam3-mlx", "sam3-mlx", ("MedMLX/sam3-interactive",)),
     RepoSpec(

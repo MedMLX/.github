@@ -98,6 +98,7 @@ result = medmlx.run(
 
 | Repository | medmlx ID | Task | Input |
 | :--- | :--- | :--- | :--- |
+| [merlin-mlx](https://github.com/MedMLX/merlin-mlx) | `merlin` | 3D CT embeddings and spatial features | CT NIfTI and CT/HU metadata or a prepared tensor |
 | [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | `radimagenet-*` | Radiology image embeddings (RadImageNet) | 2D images |
 | [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | `mlxradiomics` | Radiomics features and voxel maps (weight-free) | Image and label mask |
 

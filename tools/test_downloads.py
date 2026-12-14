@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import urllib.error
 from collections.abc import Mapping
 from datetime import date
+from email.message import Message
 from pathlib import Path
 from threading import Barrier
 
@@ -45,6 +47,26 @@ class DownloadsTests(unittest.TestCase):
         daily = {"2026-10-01": 70, "2026-11-07": 40, "2026-11-08": 8,
                  "2026-12-07": 2, "2026-12-08": 19}
         self.assertEqual(downloads.sum_recent_days(daily, through=date(2026, 12, 7)), 10)
+
+    def test_first_release_counts_other_sources_until_pypi_stats_lists_it(self) -> None:
+        spec = downloads.RepoSpec("example", "example", "example", ())
+        project = {"info": {"name": "example"}, "urls": [{"filename": "example.whl"}]}
+
+        def get(url: str, headers: Mapping[str, str] | None) -> object:
+            if "pypistats.org" in url:
+                raise urllib.error.HTTPError(url, 404, "Not Found", Message(), None)
+            if url == "https://pypi.org/pypi/example/json":
+                return project
+            if "api.github.com" in url:
+                return [{"tag_name": "v0.1.0", "assets": [{"download_count": 3}]}]
+            return []
+
+        rows, history, _ = downloads.collect_all(specs=[spec], get_json=get)
+        self.assertEqual(rows[0].total, 3)
+        self.assertEqual(history, {})
+        project.clear()
+        with self.assertRaises(urllib.error.HTTPError):
+            downloads.collect_all(specs=[spec], get_json=get)
 
     def test_collect_all_overlaps_services_and_preserves_pypi_pacing(self) -> None:
         specs = (

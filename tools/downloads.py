@@ -477,6 +477,12 @@ def collect_all(
                         f"warning: keeping cached PyPI history for {spec.pypi}: {error}",
                         file=sys.stderr,
                     )
+                elif isinstance(error, urllib.error.HTTPError) and error.code == 404:
+                    # PyPI Stats may not list a first release until the next daily import.
+                    project = _as_dict(fetcher(f"https://pypi.org/pypi/{spec.pypi}/json", None))
+                    if _as_dict(project.get("info")).get("name") != spec.pypi or not project.get("urls"):
+                        raise
+                    print(f"Waiting for PyPI Stats to list {spec.pypi}", file=sys.stderr)
                 else:
                     raise
         gh_cache = releases.result()

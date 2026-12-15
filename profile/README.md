@@ -57,11 +57,11 @@ result = medmlx.run(
 | [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator` | Whole-body anatomy (TotalSegmentator v2) | CT |
 | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
-| [nnunet-mlx (dev)](https://github.com/MedMLX/nnunet-mlx/tree/dev) | `nnunet-hepaticvessel` | Hepatic vessels and liver tumors | Portal venous CT |
-| [nnunet-mlx (dev)](https://github.com/MedMLX/nnunet-mlx/tree/dev) | `nnunet-veela` | Liver, hepatic veins and portal veins | Portal venous CT |
-| [nnunet-mlx (dev)](https://github.com/MedMLX/nnunet-mlx/tree/dev) | `nnunet-atlas2023-liver` | Liver and tumor in hepatocellular carcinoma | Contrast-enhanced T1 MRI |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-hepaticvessel` | Hepatic vessels and liver tumors | Portal venous CT |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-veela` | Liver, hepatic veins and portal veins | Portal venous CT |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-atlas2023-liver` | Liver and tumor in hepatocellular carcinoma | Contrast-enhanced T1 MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam` | Whole-head anatomy (SIAM v0.3) | Head MRI, CT |
-| [nnunet-mlx (dev)](https://github.com/MedMLX/nnunet-mlx/tree/dev) | `siam-v4` | Whole-head tissue cascade (1 mm → 0.5 mm) and sub-region parcellation (SIAM v0.4) | Head MRI, CT |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam-v4` | Whole-head tissue cascade (1 mm → 0.5 mm) and sub-region parcellation (SIAM v0.4) | Head MRI, CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `mrsegmentator` | Multi-organ MRI segmentation* | MRI |
 | [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | `synthseg` | Brain segmentation and parcellation | Brain MRI, CT |
 | [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | `musclemap` | 113 muscle and bone structures (MuscleMap) | MRI, CT |
@@ -78,6 +78,7 @@ result = medmlx.run(
 | [medsam2-mlx](https://github.com/MedMLX/medsam2-mlx) | `medsam2` | Box, point or mask prompts with propagation (MedSAM2) | 3D volumes, video frames |
 | [biomedparse-mlx](https://github.com/MedMLX/biomedparse-mlx) | `biomedparse-v2` | Text prompts (BiomedParse v2) | 3D volumes, 2D images |
 | [sam3-mlx](https://github.com/MedMLX/sam3-mlx) | `sam3` | Text, box or point prompts (SAM 3) | 2D images, video frames |
+| [nninteractive-mlx](https://github.com/MedMLX/nninteractive-mlx) | `nninteractive` | Point, box, scribble or lasso prompts in 3D (nnInteractive) | CT, MRI, PET, microscopy |
 
 ### Detection & vision-language
 
@@ -106,8 +107,15 @@ result = medmlx.run(
 | [merlin-mlx](https://github.com/MedMLX/merlin-mlx) | `merlin-text` | Text embeddings and similarity between a CT and a report | Report text, optional CT features |
 | [merlin-mlx](https://github.com/MedMLX/merlin-mlx) | `merlin-report` | Draft findings for 13 organ systems | Abdominal CT |
 | [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | `radimagenet-*` | Radiology image embeddings (RadImageNet) | 2D images |
-| [medmlx](https://github.com/MedMLX/medmlx#segment-organs-and-extract-radiomics) | `segment-radiomics` | Organ segmentation and radiomics from source | CT |
+| [biomedclip-mlx](https://github.com/MedMLX/biomedclip-mlx) | `biomedclip` | Image-text matching and embeddings (BiomedCLIP) | 2D images, text |
+| [medmlx](https://github.com/MedMLX/medmlx/blob/main/docs/workflows.md#segment-organs-and-extract-radiomics) | `segment-radiomics` | Organ segmentation and radiomics | CT |
 | [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | `mlxradiomics` | Radiomics features and voxel maps (weight-free) | Image and label mask |
+
+### Registration
+
+| Repository | medmlx ID | Task | Input |
+| :--- | :--- | :--- | :--- |
+| [unigradicon-mlx](https://github.com/MedMLX/unigradicon-mlx) | `unigradicon`, `multigradicon` | Deformable 3D registration and label-map warping (uniGradICON, multiGradICON) | CT or MRI pairs |
 
 \* Requires a local `weights_path` folder. `medgemma` and `medgemma-2` are not included in `medmlx[all]` and install separately through [`med-vlm-mlx`](https://github.com/MedMLX/medmlx/blob/main/docs/medvlm-bridge.md).
 

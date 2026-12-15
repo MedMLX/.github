@@ -1,7 +1,6 @@
 """Convert text to SVG path data with HarfBuzz shaping, so wordmarks need no installed fonts."""
 from collections.abc import Mapping
 from os import PathLike
-from typing import cast
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -31,10 +30,11 @@ def text_path(
     shaped glyphs, not necessarily between input characters. An omitted or empty
     ``features`` mapping enables kerning and ligatures; ``extra_axes`` can
     override ``wght``. The returned advance is not an outline bounding box.
-    Empty text raises ``TypeError`` with the current HarfBuzz binding. Faces are
-    cached by the supplied path, so replacing a font at that path in the same
-    process does not refresh the face.
+    Empty text returns ``("", 0.0)``. Faces are cached by the supplied path, so
+    replacing a font at that path in the same process does not refresh the face.
     """
+    if not text:
+        return "", 0.0
     face, upem = _font(font_path)
     font = hb.Font(face)
     axes: dict[str, float] = {"wght": wght}
@@ -45,10 +45,13 @@ def text_path(
     buf.add_str(text)
     buf.guess_segment_properties()
     hb.shape(font, buf, features or {"kern": True, "liga": True})
+    positions = buf.glyph_positions
+    if positions is None:
+        return "", 0.0
     scale = size / upem
     pen = SVGPathPen(None, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip("."))
     cx = 0.0
-    for info, pos in zip(buf.glyph_infos, cast(list[hb.GlyphPosition], buf.glyph_positions)):
+    for info, pos in zip(buf.glyph_infos, positions):
         gx = x + (cx + pos.x_offset) * scale
         gy = y - pos.y_offset * scale
         tpen = TransformPen(pen, (scale, 0, 0, -scale, gx, gy))
@@ -63,6 +66,10 @@ def cap_height(font_path: str | PathLike[str], size: float, wght: float = 400) -
     face, upem = _font(font_path)
     font = hb.Font(face)
     font.set_variations({"wght": wght})
-    # IBM Plex contains H and its outline; the brand assets depend on that glyph.
-    ext = cast(hb.GlyphExtents, font.get_glyph_extents(cast(int, font.get_nominal_glyph(ord("H")))))
+    gid = font.get_nominal_glyph(ord("H"))
+    if gid is None:
+        raise ValueError(f"Font {font_path!s} has no nominal glyph for 'H'")
+    ext = font.get_glyph_extents(gid)
+    if ext is None:
+        raise ValueError(f"Font {font_path!s} has no glyph extents for 'H'")
     return ext.y_bearing * size / upem

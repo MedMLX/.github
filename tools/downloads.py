@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -153,24 +154,39 @@ REPOS: tuple[RepoSpec, ...] = (
 )
 
 
-def _as_dict(value: object) -> dict[str, object]:
-    if isinstance(value, dict):
-        return {str(k): v for k, v in cast("dict[object, object]", value).items()}
-    return {}
+def _require_dict(value: object, context: str) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise TypeError(f"Expected JSON object in {context}, got {type(value).__name__}")
+    raw = cast("dict[object, object]", value)
+    if not all(isinstance(key, str) for key in raw):
+        raise ValueError(f"Expected string keys in {context}")
+    return cast("dict[str, object]", raw)
 
 
-def _as_list(value: object) -> list[object]:
-    return list(cast("list[object]", value)) if isinstance(value, list) else []
+def _require_list(value: object, context: str) -> list[object]:
+    if not isinstance(value, list):
+        raise TypeError(f"Expected JSON array in {context}, got {type(value).__name__}")
+    return cast("list[object]", value)
 
 
-def _as_str(value: object) -> str:
-    return value if isinstance(value, str) else ""
+def _require_str(value: object, context: str, *, allow_empty: bool = False) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"Expected string in {context}, got {type(value).__name__}")
+    if not allow_empty and not value:
+        raise ValueError(f"Expected nonempty string in {context}")
+    return value
 
 
-def _as_int(value: object) -> int:
-    if isinstance(value, bool):
+def _require_nonneg_int(
+    value: object, context: str, *, allow_none: bool = False
+) -> int:
+    if value is None and allow_none:
         return 0
-    return value if isinstance(value, int) else 0
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"Expected integer in {context}, got {value!r}")
+    if value < 0:
+        raise ValueError(f"Expected non-negative integer in {context}, got {value!r}")
+    return value
 
 
 def format_count(count: int) -> str:
@@ -309,16 +325,19 @@ def _http_get_json(
     raise last_error
 
 
-def _resolve_github_token() -> str:
+def resolve_github_token() -> str:
     env_token = os.environ.get("GITHUB_TOKEN", "").strip()
     if env_token:
         return env_token
-    result = subprocess.run(
-        ["gh", "auth", "token"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["gh", "auth", "token"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        return ""
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
@@ -330,16 +349,20 @@ def fetch_hf_counts(
         f"https://huggingface.co/api/models?author={ORG}"
         "&expand[]=downloads&expand[]=downloadsAllTime&limit=200"
     )
-    payload = get_json(url, None)
+    payload = _require_list(get_json(url, None), "Hugging Face models response")
     counts: dict[str, HfModelCounts] = {}
-    for raw in _as_list(payload):
-        entry = _as_dict(raw)
-        model_id = _as_str(entry.get("id"))
-        if not model_id:
-            continue
+    for raw in payload:
+        entry = _require_dict(raw, "Hugging Face model entry")
+        model_id = _require_str(entry.get("id"), "Hugging Face model id")
         counts[model_id] = HfModelCounts(
-            downloads_30d=_as_int(entry.get("downloads")),
-            downloads_all_time=_as_int(entry.get("downloadsAllTime")),
+            downloads_30d=_require_nonneg_int(
+                entry.get("downloads"), f"{model_id} downloads", allow_none=True
+            ),
+            downloads_all_time=_require_nonneg_int(
+                entry.get("downloadsAllTime"),
+                f"{model_id} downloadsAllTime",
+                allow_none=True,
+            ),
         )
     return counts
 
@@ -360,15 +383,29 @@ def fetch_github_release_downloads(
     page = 1
     while True:
         url = f"https://api.github.com/repos/{ORG}/{github_repo}/releases?per_page=100&page={page}"
-        releases = _as_list(get_json(url, headers))
+        releases = _require_list(
+            get_json(url, headers), f"GitHub releases for {ORG}/{github_repo}"
+        )
         if not releases:
             break
         for raw_rel in releases:
-            rel = _as_dict(raw_rel)
-            tag_name = _as_str(rel.get("tag_name"))
+            rel = _require_dict(raw_rel, f"GitHub release entry for {github_repo}")
+            tag_name = _require_str(
+                rel.get("tag_name"),
+                f"GitHub release tag_name for {github_repo}",
+                allow_empty=True,
+            )
+            assets = _require_list(
+                rel.get("assets"), f"GitHub release assets for {github_repo}:{tag_name}"
+            )
             rel_total = sum(
-                _as_int(_as_dict(asset).get("download_count"))
-                for asset in _as_list(rel.get("assets"))
+                _require_nonneg_int(
+                    _require_dict(asset, f"GitHub asset in {github_repo}:{tag_name}").get(
+                        "download_count"
+                    ),
+                    f"GitHub asset download_count in {github_repo}:{tag_name}",
+                )
+                for asset in assets
             )
             if tag_name.startswith("core-v"):
                 core += rel_total
@@ -386,16 +423,21 @@ def fetch_pypi_daily(
 ) -> dict[str, int]:
     """Fetch daily non-mirror PyPI download rows from pypistats.org."""
     url = f"https://pypistats.org/api/packages/{package}/overall?mirrors=false"
-    payload = _as_dict(get_json(url, None))
+    payload = _require_dict(get_json(url, None), f"PyPI Stats response for {package}")
     daily: dict[str, int] = {}
-    for raw_row in _as_list(payload.get("data")):
-        row = _as_dict(raw_row)
-        category = _as_str(row.get("category"))
-        if category and category != "without_mirrors":
-            continue
-        day = _as_str(row.get("date"))
-        if day:
-            daily[day] = _as_int(row.get("downloads"))
+    for raw_row in _require_list(payload.get("data"), f"PyPI Stats data for {package}"):
+        row = _require_dict(raw_row, f"PyPI Stats row for {package}")
+        raw_category = row.get("category")
+        if raw_category is not None:
+            category = _require_str(
+                raw_category, f"PyPI Stats category for {package}", allow_empty=True
+            )
+            if category and category != "without_mirrors":
+                continue
+        day = _require_str(row.get("date"), f"PyPI Stats date for {package}")
+        daily[day] = _require_nonneg_int(
+            row.get("downloads"), f"PyPI Stats downloads for {package} on {day}"
+        )
     return daily
 
 
@@ -426,11 +468,14 @@ def load_pypi_history(path: Path) -> dict[str, dict[str, int]]:
     """Load persisted daily PyPI download history if it exists."""
     if not path.is_file():
         return {}
-    raw = _as_dict(json.loads(path.read_text(encoding="utf-8")))
+    raw = _require_dict(json.loads(path.read_text(encoding="utf-8")), f"PyPI history {path}")
     result: dict[str, dict[str, int]] = {}
     for pkg, raw_days in raw.items():
-        day_map = _as_dict(raw_days)
-        result[pkg] = {day: _as_int(count) for day, count in sorted(day_map.items())}
+        day_map = _require_dict(raw_days, f"PyPI history for {pkg}")
+        result[pkg] = {
+            day: _require_nonneg_int(count, f"PyPI history {pkg} on {day}")
+            for day, count in sorted(day_map.items())
+        }
     return result
 
 
@@ -454,15 +499,22 @@ def collect_all(
 
     hf_counts = fetch_hf_counts(fetcher)
 
+    abort = threading.Event()
+
     def release_counts() -> dict[str, tuple[int, int]]:
         repositories = dict.fromkeys(spec.github_repo for spec in specs)
-        return {
-            repo: fetch_github_release_downloads(repo, fetcher, github_token=github_token)
-            for repo in repositories
-        }
+        counts: dict[str, tuple[int, int]] = {}
+        for repo in repositories:
+            if abort.is_set():
+                break
+            counts[repo] = fetch_github_release_downloads(
+                repo, fetcher, github_token=github_token
+            )
+        return counts
 
     # Overlap independent hosts. Each host still receives one request at a time.
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
         releases = pool.submit(release_counts)
         fresh_pypi: dict[str, dict[str, int]] = {}
         prior = existing_history or {}
@@ -471,7 +523,7 @@ def collect_all(
                 sleep(pypi_pause_seconds)
             try:
                 fresh_pypi[spec.pypi] = fetch_pypi_daily(spec.pypi, fetcher)
-            except Exception as error:
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
                 if spec.pypi in prior:
                     print(
                         f"warning: keeping cached PyPI history for {spec.pypi}: {error}",
@@ -479,13 +531,29 @@ def collect_all(
                     )
                 elif isinstance(error, urllib.error.HTTPError) and error.code == 404:
                     # PyPI Stats may not list a first release until the next daily import.
-                    project = _as_dict(fetcher(f"https://pypi.org/pypi/{spec.pypi}/json", None))
-                    if _as_dict(project.get("info")).get("name") != spec.pypi or not project.get("urls"):
+                    raw_project = fetcher(
+                        f"https://pypi.org/pypi/{spec.pypi}/json", None
+                    )
+                    if not isinstance(raw_project, dict):
+                        raise
+                    project = cast("dict[str, object]", raw_project)
+                    raw_info = project.get("info")
+                    if (
+                        not isinstance(raw_info, dict)
+                        or cast("dict[str, object]", raw_info).get("name") != spec.pypi
+                        or not project.get("urls")
+                    ):
                         raise
                     print(f"Waiting for PyPI Stats to list {spec.pypi}", file=sys.stderr)
                 else:
                     raise
         gh_cache = releases.result()
+    except BaseException:
+        abort.set()
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise
+    else:
+        pool.shutdown(wait=True)
 
     merged_history = merge_pypi_history(prior, fresh_pypi)
 
@@ -759,7 +827,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         history_path = out_dir / "history" / "pypi_daily.json"
 
     existing = load_pypi_history(history_path) if history_path is not None else {}
-    github_token = _resolve_github_token()
+    github_token = resolve_github_token()
     rows, history, unmapped_hf = collect_all(
         existing_history=existing,
         github_token=github_token,

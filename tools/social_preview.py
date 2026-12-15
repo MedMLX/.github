@@ -14,8 +14,11 @@ from __future__ import annotations
 import argparse
 import io
 import math
+import os
 import sys
+import tempfile
 from collections.abc import Sequence
+from contextlib import ExitStack
 from pathlib import Path
 
 import cairosvg
@@ -164,11 +167,21 @@ def write_social_preview(image: Image.Image, output: Path) -> int:
     """Write an optimized PNG and verify GitHub's 1280x640 and < 1 MB requirements."""
     if image.size != (WIDTH, HEIGHT):
         raise ValueError(f"Expected {(WIDTH, HEIGHT)} preview, got {image.size}")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    image.save(output, format="PNG", optimize=True)
-    size = output.stat().st_size
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    data = buffer.getvalue()
+    size = len(data)
     if size >= MAX_BYTES:
         raise ValueError(f"{output} is {size} bytes, exceeding GitHub's 1 MB social preview limit")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{output.name}.", dir=output.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        Path(tmp_name).replace(output)
+    except BaseException:
+        Path(tmp_name).unlink(missing_ok=True)
+        raise
     return size
 
 
@@ -184,16 +197,17 @@ def main() -> None:
     parser.add_argument("--zero-bg", type=int, default=0, help="Clamp dark backdrop values <= N cleanly to #000000")
     args = parser.parse_args(namespace=Arguments())
 
-    loaded = [Image.open(path).convert("RGB") for path in args.panels]
-    card = render_social_preview(
-        args.title,
-        loaded,
-        gap=args.gap,
-        rows=args.rows,
-        row_gap=args.row_gap,
-        trim=args.trim,
-        zero_bg=args.zero_bg,
-    )
+    with ExitStack() as stack:
+        loaded = [stack.enter_context(Image.open(path)).convert("RGB") for path in args.panels]
+        card = render_social_preview(
+            args.title,
+            loaded,
+            gap=args.gap,
+            rows=args.rows,
+            row_gap=args.row_gap,
+            trim=args.trim,
+            zero_bg=args.zero_bg,
+        )
     size = write_social_preview(card, args.output)
     print(f"wrote {args.output} ({size / 1e3:.1f} kB)")
 

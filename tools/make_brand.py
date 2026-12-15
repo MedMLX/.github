@@ -15,10 +15,13 @@ downloaded into tools/.fonts/ on first run. All text is converted to outlines,
 so the SVGs render the same without the fonts installed.
 """
 import argparse
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import Literal, TypedDict, cast
@@ -40,9 +43,14 @@ SOCIAL_ARTWORK = {
     "mlx-segment-ct": "mlx-segment-ct.png",
 }
 FONT_DIR = Path(__file__).parent / ".fonts"
+FONT_COMMIT = "99c71a05dd6b9e1224bd42d3ecef52ad91f72f65"
 FONT_URLS = {
-    "sans": "https://github.com/google/fonts/raw/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf",
-    "mono": "https://github.com/google/fonts/raw/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+    "sans": f"https://raw.githubusercontent.com/google/fonts/{FONT_COMMIT}/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf",
+    "mono": f"https://raw.githubusercontent.com/google/fonts/{FONT_COMMIT}/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+}
+FONT_SHA256 = {
+    "sans": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+    "mono": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
 }
 
 BLACK = "#0A0A0A"
@@ -111,12 +119,27 @@ def font(kind: FontKind) -> str:
     """Return the path of the IBM Plex font file, downloading it on first use.
 
     The file is cached in ``tools/.fonts/``; the first call needs network access.
-    An existing file is reused without checking its contents or version.
+    Downloads verify the pinned SHA-256 digest and replace the target atomically.
     """
     path = FONT_DIR / FONT_URLS[kind].rsplit("/", 1)[1].replace("%5B", "[").replace("%5D", "]")
-    if not path.exists():
-        FONT_DIR.mkdir(exist_ok=True)
-        urllib.request.urlretrieve(FONT_URLS[kind], path)
+    expected = FONT_SHA256[kind]
+    if path.exists():
+        if hashlib.sha256(path.read_bytes()).hexdigest() == expected:
+            return str(path)
+        raise ValueError(f"Cached font {path} failed SHA-256 verification")
+    FONT_DIR.mkdir(exist_ok=True)
+    with urllib.request.urlopen(FONT_URLS[kind], timeout=30) as response:
+        data = response.read()
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError(f"Downloaded font {FONT_URLS[kind]} failed SHA-256 verification")
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=FONT_DIR)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        Path(tmp_name).replace(path)
+    except BaseException:
+        Path(tmp_name).unlink(missing_ok=True)
+        raise
     return str(path)
 
 
@@ -430,8 +453,11 @@ def main() -> None:
         build_all()
         return
     if a.org:
-        res = subprocess.run(["gh", "repo", "list", a.org, "--limit", "500", "--json", "name,description,visibility"],
-                             capture_output=True, text=True, check=True)
+        try:
+            res = subprocess.run(["gh", "repo", "list", a.org, "--limit", "500", "--json", "name,description,visibility"],
+                                 capture_output=True, text=True, check=True)
+        except FileNotFoundError:
+            p.error("social --org requires the GitHub CLI (`gh`) on PATH")
         # gh returns these fields because they are requested explicitly above.
         repos: list[Repository] = [r for r in cast(list[ListedRepository], json.loads(res.stdout))
                  if (a.private or r["visibility"] == "PUBLIC") and not r["name"].startswith(".")]

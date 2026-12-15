@@ -12,6 +12,7 @@ dev = [
     "ruff>=0.15.21",
     "CairoSVG>=2.9,<3",
     "fonttools>=4.60,<5",
+    "Pillow>=13,<14",
     "uharfbuzz>=0.56,<0.57",
 ]
 
@@ -24,6 +25,3 @@ ban-relative-imports = "all"
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "typing.Any" = {msg = "Use a precise type and parse untyped values at the boundary."}
 "typing_extensions.Any" = {msg = "Use a precise type and parse untyped values at the boundary."}
-
-[tool.uv]
-constraint-dependencies = ["Pillow>=13,<14"]

@@ -11,6 +11,7 @@ from datetime import date
 from email.message import Message
 from pathlib import Path
 from threading import Barrier
+from unittest.mock import patch
 
 import downloads
 
@@ -167,6 +168,40 @@ class DownloadsTests(unittest.TestCase):
             readme = (out_dir / "README.md").read_text(encoding="utf-8")
             self.assertIn("MedMLX/new-model", readme)
             self.assertIn("medmlx-core", readme)
+
+    def test_unexpected_api_shapes_fail_instead_of_publishing_zero(self) -> None:
+        spec = downloads.RepoSpec("example", "example", "example", ())
+
+        def bad_hf(url: str, _headers: Mapping[str, str] | None) -> object:
+            return {"error": "upstream failure"}
+
+        with self.assertRaises(TypeError):
+            downloads.fetch_hf_counts(bad_hf)
+
+        def bad_gh(url: str, _headers: Mapping[str, str] | None) -> object:
+            return {"message": "rate limit exceeded"}
+
+        with self.assertRaises(TypeError):
+            downloads.fetch_github_release_downloads("example", bad_gh)
+
+        def bad_pypi(url: str, _headers: Mapping[str, str] | None) -> object:
+            if "huggingface.co" in url or "api.github.com" in url:
+                return []
+            return {"data": "corrupt"}
+
+        with self.assertRaises(TypeError):
+            downloads.collect_all(
+                specs=[spec],
+                existing_history={"example": {"2026-12-06": 10}},
+                get_json=bad_pypi,
+            )
+
+    def test_missing_gh_binary_falls_back_to_empty_token(self) -> None:
+        with (
+            patch.dict("os.environ", {"GITHUB_TOKEN": ""}),
+            patch("downloads.subprocess.run", side_effect=FileNotFoundError),
+        ):
+            self.assertEqual(downloads.resolve_github_token(), "")
 
 
 if __name__ == "__main__":

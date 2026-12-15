@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import cairosvg
-from make_brand import OUT, main, svg_doc
+from make_brand import OUT, font, main, svg_doc
+from textpath import text_path
 
 
 class SocialPreviewTest(unittest.TestCase):
@@ -38,6 +39,9 @@ class SvgTitleTest(unittest.TestCase):
         self.assertIsNotNone(png)
         assert png is not None
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_empty_text_returns_empty_path_without_crashing(self) -> None:
+        self.assertEqual(text_path(font("sans"), "", 24), ("", 0.0))
 
 
 if __name__ == "__main__":

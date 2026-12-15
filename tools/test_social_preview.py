@@ -58,6 +58,15 @@ class SocialPreviewTest(unittest.TestCase):
             self.assertLess(size, MAX_BYTES)
             self.assertTrue(out.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
+    def test_oversized_preview_never_overwrites_target(self) -> None:
+        rng = Image.effect_noise((WIDTH, HEIGHT), 100.0).convert("RGB")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "preview.png"
+            out.write_bytes(b"existing")
+            with self.assertRaises(ValueError):
+                write_social_preview(rng, out)
+            self.assertEqual(out.read_bytes(), b"existing")
+
 
 if __name__ == "__main__":
     unittest.main()

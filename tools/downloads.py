@@ -78,6 +78,7 @@ REPOS: tuple[RepoSpec, ...] = (
         release_filter="core_only",
         include_in_org_total=False,
     ),
+    RepoSpec("biomedclip-mlx", "biomedclip-mlx", "biomedclip-mlx", ("MedMLX/biomedclip-mlx",)),
     RepoSpec("biomedparse-mlx", "biomedparse-mlx", "biomedparse-mlx", ("MedMLX/biomedparse-v2-mlx",)),
     RepoSpec("fdg-pet-ct-mlx", "fdg-pet-ct-mlx", "fdg-pet-ct-mlx", ()),
     RepoSpec(
@@ -121,6 +122,7 @@ REPOS: tuple[RepoSpec, ...] = (
         ("MedMLX/vista3d-ct-mlx", "MedMLX/vista3d-ctmr-mlx"),
     ),
     RepoSpec("musclemap-mlx", "musclemap-mlx", "musclemap-mlx", ("MedMLX/musclemap-mlx",)),
+    RepoSpec("nninteractive-mlx", "nninteractive-mlx", "nninteractive-mlx", ("MedMLX/nninteractive-mlx",)),
     RepoSpec(
         "nnunet-mlx",
         "nnunet-mlx",
@@ -151,6 +153,7 @@ REPOS: tuple[RepoSpec, ...] = (
         ("MedMLX/totalsegmentator-mlx",),
     ),
     RepoSpec("unest-mlx", "unest-mlx", "unest-mlx", ("MedMLX/unest-renal-ct-mlx",)),
+    RepoSpec("unigradicon-mlx", "unigradicon-mlx", "unigradicon-mlx", ("MedMLX/unigradicon-mlx",)),
 )
 
 

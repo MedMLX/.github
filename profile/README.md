@@ -55,11 +55,14 @@ result = medmlx.run(
 | Repository | medmlx ID | Task | Input |
 | :--- | :--- | :--- | :--- |
 | [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator` | Whole-body anatomy (TotalSegmentator v2) | CT |
+| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator-mr` | 50 whole-body structures (TotalSegmentator MRI) | MRI |
+| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator-*` | 25 clinical subtasks: liver segments and lesions, lung vessels, head and neck muscles, teeth and more | CT, MRI |
 | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-hepaticvessel` | Hepatic vessels and liver tumors | Portal venous CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-veela` | Liver, hepatic veins and portal veins | Portal venous CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-atlas2023-liver` | Liver and tumor in hepatocellular carcinoma | Contrast-enhanced T1 MRI |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-*` | DKFZ nnU-Net Model Hub: organs, tumors, vessels and lesions ([all models](https://github.com/MedMLX/medmlx/blob/main/docs/models.md)) | CT, MRI, PET/CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam` | Whole-head anatomy (SIAM v0.3) | Head MRI, CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `siam-v4` | Whole-head tissue cascade (1 mm → 0.5 mm) and sub-region parcellation (SIAM v0.4) | Head MRI, CT |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `mrsegmentator` | Multi-organ MRI segmentation* | MRI |

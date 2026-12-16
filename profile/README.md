@@ -2,39 +2,59 @@
 
 <a href="https://medmlx.org/"><img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://raw.githubusercontent.com/MedMLX/.github/main/brand/medmlx.png" width="100%"></a>
 
-Run published models in [MLX](https://github.com/ml-explore/mlx) through one Python API, command line or MCP server.
+[MedMLX](https://github.com/MedMLX/medmlx) runs medical imaging models on Apple Silicon with [MLX](https://github.com/ml-explore/mlx). Use Python, the command line or MCP.
 
 [Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [Python API](https://medmlx.org/python/) · [MCP guide](https://medmlx.org/mcp/) · [Weights](https://huggingface.co/MedMLX) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
 
 </div>
 
-Requires Apple Silicon, Metal, Python 3.13, and [uv](https://docs.astral.sh/uv/).
-Install MedMLX and test on a sample abdominal CT:
+| Task | Model or workflow |
+| :--- | :--- |
+| Extract radiomic features and generate voxel maps | [MLX Radiomics](https://github.com/MedMLX/mlx-radiomics) |
+| Segment tissues and subregions on head MRI or CT | [SIAM v4](https://github.com/MedMLX/nnunet-mlx/blob/main/docs/technical.md#siam-v4) |
+| Detect, segment and measure lung nodules on chest CT | [Reason-CT tools](https://github.com/MedMLX/medmlx/blob/main/docs/reason-ct-tools.md) |
+| Ask questions about medical images | [MedGemma 2](https://github.com/MedMLX/medmlx/blob/main/docs/medvlm-bridge.md) (separate install) |
+
+[Full catalog with model IDs, inputs and peak memory](https://github.com/MedMLX/medmlx/blob/main/docs/models.md)
+
+## Install
+
+Use [uv](https://docs.astral.sh/uv/) on a Mac with Apple Silicon and Metal.
 
 ```sh
-uv tool install --python 3.13 --with "medmlx-core>=0.3.6,<0.3.7" "medmlx[all,mcp]"
+uv tool install --python 3.13 "medmlx[all,mcp]"
+```
+
+<details>
+<summary>Segment a sample abdominal CT</summary>
+
+```sh
 mkdir -p ~/medmlx-work && cd ~/medmlx-work
 curl -L -o ct.nii.gz https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz
 medmlx check mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
 medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
 ```
 
-The mask is written to `~/medmlx-work/segment-ct/`. Weights download on first
-use and reuse the cache offline. Run `medmlx models` to list installed models,
-`medmlx describe <model>` for inputs, or `medmlx setup --all` to pre-download
-automatic weights for installed models; the
-[setup guide](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
-covers offline and manual weights.
+The first run downloads the weights and writes `segment-ct/mask.nii.gz`.
+Run `medmlx models` to list installed models or `medmlx describe <model>` to
+see the inputs. Use `medmlx setup --all` to download available weights in
+advance. The [setup guide](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md)
+covers offline use and manual downloads.
 
-**MCP server** (Claude Code / Codex — see the [MCP guide](https://github.com/MedMLX/medmlx/blob/main/docs/mcp.md)):
+</details>
+
+<details>
+<summary>Use MedMLX with an MCP client or Python</summary>
+
+Connect Claude Code to the sample folder. For Codex and other clients, see the [MCP guide](https://github.com/MedMLX/medmlx/blob/main/docs/mcp.md).
 
 ```sh
-claude mcp add --scope user medmlx -- "$(uv tool dir --bin --color never)/medmlx" serve --root "$HOME/medmlx-work"
+claude mcp add --scope user medmlx -- "$(uv tool dir --bin)/medmlx" serve --root "$HOME/medmlx-work"
 ```
 
-`--root` sets the working directory for relative paths and does not restrict file access; add `--restrict-root` to reject path arguments outside that folder.
+`--root` sets the working directory for relative paths. Paths outside that folder remain accessible unless you add `--restrict-root`.
 
-**Python:**
+For Python, install `medmlx[all,mcp]` in your project environment and run the example from the sample folder.
 
 ```python
 import medmlx
@@ -42,13 +62,18 @@ import medmlx
 result = medmlx.run(
     "mlx-segment-ct",
     image_path="ct.nii.gz",
-    output_dir="segment-ct",
+    output_dir="segment-ct-python",
 )
 ```
+
+</details>
 
 ## Models
 
 <img alt="MedMLX outputs across CT, simulated FDG PET, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
+
+<details>
+<summary>Browse models by task, repository and input</summary>
 
 ### Segmentation
 
@@ -56,7 +81,7 @@ result = medmlx.run(
 | :--- | :--- | :--- | :--- |
 | [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator` | Whole-body anatomy (TotalSegmentator v2) | CT |
 | [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator-mr` | 50 whole-body structures (TotalSegmentator MRI) | MRI |
-| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator-*` | 25 clinical subtasks: liver segments and lesions, lung vessels, head and neck muscles, teeth and more | CT, MRI |
+| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | `totalsegmentator-*` | [25 clinical subtasks](https://github.com/MedMLX/totalsegmentator-mlx#subtasks) including liver segments, liver lesions and lung vessels | CT, MRI |
 | [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | `mlx-segment-ct`, `-ctmr` | Automatic and point-prompted anatomy (VISTA-3D) | CT, MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-liver`, `-pancreas`, `-autopet`, `-brats2021` | Organs, lesions and brain tumors (nnU-Net v2) | CT, PET/CT, brain MRI |
 | [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | `nnunet-hepaticvessel` | Hepatic vessels and liver tumors | Portal venous CT |
@@ -89,7 +114,7 @@ result = medmlx.run(
 | :--- | :--- | :--- | :--- |
 | [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | `lung-nodule` | Lung nodule detection (MONAI RetinaNet) | Chest CT |
 | [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | `mlx-reason-ct` | CT reports and question answering (NV-Reason-CT) | CT |
-| [medmlx](https://github.com/MedMLX/medmlx) | `reason-ct-tools` | Nodule detection, MedSAM2 masks and CT report | Chest CT |
+| [medmlx](https://github.com/MedMLX/medmlx/blob/main/docs/reason-ct-tools.md) | `reason-ct-tools` | Lung nodule detection, MedSAM2 masks, measurements and CT report | Chest CT |
 | [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma` | Visual QA and image descriptions (MedGemma 1 and 1.5)* | 2D images |
 | [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | `medgemma-2` | Visual QA and image descriptions (MedGemma 2 E4B and 26B-A4B)* | 2D images |
 
@@ -121,6 +146,8 @@ result = medmlx.run(
 | [unigradicon-mlx](https://github.com/MedMLX/unigradicon-mlx) | `unigradicon`, `multigradicon` | Deformable 3D registration and label-map warping (uniGradICON, multiGradICON) | CT or MRI pairs |
 
 \* Requires a local `weights_path` folder. `medgemma` and `medgemma-2` are not included in `medmlx[all]` and install separately through [`med-vlm-mlx`](https://github.com/MedMLX/medmlx/blob/main/docs/medvlm-bridge.md).
+
+</details>
 
 ## Community
 

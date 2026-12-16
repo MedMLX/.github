@@ -62,6 +62,7 @@
         <a href="https://huggingface.co/MedMLX/segresnet-renal-cect-mlx" target="_blank" rel="noopener"><img src="https://medmlx.org/assets/hero/catalog-segresnet-mlx-compact.webp" alt="Renal structures on CT">SegResNet</a>
         <a href="https://huggingface.co/MedMLX/flexray-mlx" target="_blank" rel="noopener"><img src="https://medmlx.org/assets/hero/catalog-flexray-mlx-compact.webp" alt="Rib labels on a chest radiograph">FleXray</a>
       </nav>
+      <p>Save the <a href="https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz" target="_blank" rel="noopener">sample CT</a> as <code>ct.nii.gz</code> in your working folder, or use the path to your own scan.</p>
       <pre><code>uv tool install --python 3.13 "medmlx[all,mcp]"
 medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct</code></pre>
       <p>Weights download automatically on first use.</p>

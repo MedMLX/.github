@@ -12,6 +12,8 @@ Run published imaging models locally with [MLX](https://github.com/ml-explore/ml
 
 <a href="https://huggingface.co/MedMLX/musclemap-mlx"><img src="https://medmlx.org/assets/hero/catalog-musclemap-mlx-compact.webp" alt="MuscleMap. Muscle and bone labels on CT" width="25%"></a><a href="https://huggingface.co/MedMLX/synthseg-mlx"><img src="https://medmlx.org/assets/hero/catalog-synthseg-mlx-compact.webp" alt="SynthSeg. Brain MRI labels" width="25%"></a><a href="https://huggingface.co/MedMLX/segresnet-renal-cect-mlx"><img src="https://medmlx.org/assets/hero/catalog-segresnet-mlx-compact.webp" alt="SegResNet. Renal structures on CT" width="25%"></a><a href="https://huggingface.co/MedMLX/flexray-mlx"><img src="https://medmlx.org/assets/hero/catalog-flexray-mlx-compact.webp" alt="FleXray. Rib labels on a chest radiograph" width="25%"></a>
 
+Save the [sample CT](https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz) as `ct.nii.gz` in your working folder, or use the path to your own scan.
+
 ```sh
 uv tool install --python 3.13 "medmlx[all,mcp]"
 medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct

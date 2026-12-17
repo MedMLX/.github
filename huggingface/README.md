@@ -1,6 +1,7 @@
 ---
 title: MedMLX
 sdk: static
+thumbnail: https://medmlx.org/assets/brand/social-card.png
 app_file: index.html
 ---
 

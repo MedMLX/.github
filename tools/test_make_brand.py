@@ -7,18 +7,15 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import cairosvg
-from make_brand import OUT, font, main, svg_doc
+from make_brand import OUT, SOCIAL_ARTWORK, font, main, social_card, svg_doc
 from textpath import text_path
 
 
 class SocialPreviewTest(unittest.TestCase):
     def test_repository_previews_share_one_export_directory(self) -> None:
-        files = {
-            ".github": "MedMLX.png",
-            "medmlx": "medmlx-package.png",
-            "medmlx.org": "medmlx.org.png",
-            "mlx-segment-ct": "mlx-segment-ct.png",
-        }
+        # MedMLX and .github both select the organization card.
+        files = {name: filename for name, filename in SOCIAL_ARTWORK.items() if name != "MedMLX"}
+        self.assertEqual({p.name for p in (OUT / "social").glob("*.png")}, set(files.values()) | {"profile.png"})
         with TemporaryDirectory() as work:
             for repo in files:
                 with patch("sys.argv", ["make_brand.py", "social", repo, "--out", work]):
@@ -28,6 +25,18 @@ class SocialPreviewTest(unittest.TestCase):
                 png = (Path(work) / filename).read_bytes()
                 self.assertEqual(png, (OUT / "social" / filename).read_bytes())
                 self.assertLess(len(png), 1_000_000)
+
+    def test_custom_cards_preserve_original_artwork(self) -> None:
+        with TemporaryDirectory() as work, patch("make_brand.OUT", Path(work)):
+            folder = Path(work) / "social"
+            folder.mkdir()
+            original = folder / "MLX-Reason-CT.png"
+            original.write_bytes(b"approved")
+            social_card("MLX-Reason-CT", "", original)
+            self.assertEqual(original.read_bytes(), b"approved")
+            for name in ("MLX-Reason-CT", "medmlx-package", "profile", "MERLIN-MLX"):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, "--out"):
+                    social_card(name, "", folder / f"{name}.png", footer="custom")
 
 
 class SvgTitleTest(unittest.TestCase):

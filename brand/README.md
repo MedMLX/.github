@@ -6,15 +6,15 @@ The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask
 
 | File | Use |
 |---|---|
-| `avatar.svg`, `avatar.png` | Stacked crimson Med / neutral MLX wordmark on white; PNG is 1024 px square for Hugging Face and PyPI |
+| `avatar.svg`, `avatar.png` | Stacked crimson Med / neutral MLX wordmark on white; 1024 px square PNG |
 | `github-avatar.svg`, `github-avatar.png` | Horizontal MedMLX wordmark on black; PNG is 1024 px square for the GitHub organization |
 | `mark.svg`, `mark.png` | Mark on a rounded tile |
 | `mark-on-dark.svg`, `mark-on-light.svg` | Mark without a tile |
 | `lockup-on-dark.svg`, `lockup-on-light.svg` | Mark and wordmark, with PNGs at 240 px tall |
 | `medmlx.png` | Shared GitHub and Hugging Face profile banner with SIAM, TotalSegmentator and Radiomics outputs, 1600 × 480. [Image credits](https://medmlx.org/assets/hero/credits.html) |
 | `banner-dark.svg`, `banner-light.svg` | Synthetic CT header with a horizontal wordmark directly on the background, with PNGs at 1600 × 480 |
-| [`social/MedMLX.png`](social/MedMLX.png) | GitHub profile repository preview with the SIAM cutaway, 1280 × 640 |
-| [`social/mlx-segment-ct.png`](social/mlx-segment-ct.png) | MLX-Segment-CT repository preview with the VISTA-3D segmentation |
+| [`social/MedMLX.png`](social/MedMLX.png) | GitHub profile repository preview with paired muscle and rib labels, 1280 × 640 |
+| [`social/mlx-segment-ct.png`](social/mlx-segment-ct.png) | MLX-Segment-CT repository preview with a VISTA-3D abdominal segmentation |
 | [`social/medmlx-package.png`](social/medmlx-package.png) | Python, CLI and MCP package preview with TotalSegmentator |
 | [`social/medmlx.org.png`](social/medmlx.org.png) | Website repository preview with the SynthSeg cortical surface |
 | `social/` | Repository social preview images, 1280 × 640 |
@@ -59,7 +59,7 @@ uv sync --locked
 .venv/bin/python tools/social_preview.py "ModelName" a.png b.png -o social.png
 ```
 
-`tools/social_preview.py` builds a 1280 × 640 black preview with the MedMLX wordmark and display title above the images. Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed. The renderer enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies the original artwork for `.github`, `mlx-segment-ct`, `medmlx` and `medmlx.org`. The package filename keeps it distinct from the profile on case-insensitive drives.
+`tools/social_preview.py` builds a 1280 × 640 black preview with the MedMLX wordmark and display title above the images. Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed. The renderer enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies selected artwork for repositories in `SOCIAL_ARTWORK`. Use `--footer` only for a custom line of text. Keep the package and profile filenames distinct on case-insensitive drives.
 
 The PNG renderer requires the native Cairo library. On macOS, run
 `brew install cairo` and `export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib"`
@@ -74,14 +74,9 @@ GitHub has no API for organization avatars or social preview images. Upload the 
 
 ### Repository previews from the model gallery
 
-Run these commands from the repository root with the website checkout alongside it.
-The GitHub profile preview uses the SIAM cutaway from [OpenNeuro ds000001](https://openneuro.org/datasets/ds000001) (CC0).
-Use [`social/MedMLX.png`](social/MedMLX.png) for the `.github` repository.
-The [image credits](https://medmlx.org/assets/hero/credits.html) cover the SynthSeg and RadImageNet previews.
+The [profile preview](social/MedMLX.png), also available as [profile.png](social/profile.png), pairs the muscle and rib labels from the same [autoPET-III-Lite](https://huggingface.co/datasets/YongchengYAO/autoPET-III-Lite) CT. See the [image credits](https://medmlx.org/assets/hero/credits.html#link-previews) for the sources.
 
 ```bash
-hero=../medmlx.org/site/assets/hero
-preview=.venv/bin/python
-"$preview" tools/make_brand.py social medmlx.org --out "$OUTPUT"
-"$preview" tools/social_preview.py RadImageNet "$hero/catalog-radimagenet-mlx.webp" --trim -o brand/social/radimagenet-mlx.png
+.venv/bin/python tools/make_brand.py social .github --out "$OUTPUT"
+.venv/bin/python tools/make_brand.py social radimagenet-mlx --out "$OUTPUT"
 ```

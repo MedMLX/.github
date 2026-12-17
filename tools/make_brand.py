@@ -37,11 +37,35 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "brand"
 # Keep the profile and the Python package distinct on case-insensitive filesystems.
 SOCIAL_ARTWORK = {
-    "MedMLX": "MedMLX.png",
     ".github": "MedMLX.png",
+    "MedMLX": "MedMLX.png",
+    "biomedclip-mlx": "biomedclip-mlx.png",
+    "biomedparse-mlx": "biomedparse-mlx.png",
+    "fdg-pet-ct-mlx": "fdg-pet-ct-mlx.png",
+    "flexible-unet-mlx": "flexible-unet-mlx.png",
+    "flexray-mlx": "flexray-mlx.png",
+    "lesiondiffusion-mlx": "lesiondiffusion-mlx.png",
+    "lung-nodule-mlx": "lung-nodule-mlx.png",
+    "med-vlm-mlx": "med-vlm-mlx.png",
     "medmlx": "medmlx-package.png",
     "medmlx.org": "medmlx.org.png",
+    "medsam2-mlx": "medsam2-mlx.png",
+    "merlin-mlx": "merlin-mlx.png",
+    "mlx-generate-ctmr": "mlx-generate-ctmr.png",
+    "mlx-radiomics": "mlx-radiomics.png",
+    "mlx-reason-ct": "MLX-Reason-CT.png",
     "mlx-segment-ct": "mlx-segment-ct.png",
+    "musclemap-mlx": "musclemap-mlx.png",
+    "nninteractive-mlx": "nninteractive-mlx.png",
+    "nnunet-mlx": "nnunet-mlx.png",
+    "radimagenet-mlx": "radimagenet-mlx.png",
+    "sam3-mlx": "sam3-mlx.png",
+    "segresnet-mlx": "segresnet-mlx.png",
+    "swin-unetr-mlx": "swin-unetr-mlx.png",
+    "synthseg-mlx": "synthseg-mlx.png",
+    "totalsegmentator-mlx": "totalsegmentator-mlx.png",
+    "unest-mlx": "unest-mlx.png",
+    "unigradicon-mlx": "unigradicon-mlx.png",
 }
 FONT_DIR = Path(__file__).parent / ".fonts"
 FONT_COMMIT = "99c71a05dd6b9e1224bd42d3ecef52ad91f72f65"
@@ -387,6 +411,11 @@ def build_banners() -> None:
               png_scale=1)
 
 
+def artwork_key(name: str) -> str:
+    """Match GitHub's repository casing while preserving the organization alias."""
+    return name if name == "MedMLX" else name.lower()
+
+
 def social_card(
     name: str, description: str | None, path: Path, theme: ThemeName = "dark",
     footer: str | None = None,
@@ -395,15 +424,21 @@ def social_card(
 
     The default previews use original artwork where available. Generated
     repository cards show the title and up to three lines of description.
-    ``footer`` replaces the default ``github.com/MedMLX/<name>`` text.
+    Set ``footer`` to add a short line of text to a generated card.
     Creates parent directories and replaces an existing PNG.
     """
-    if name in SOCIAL_ARTWORK and theme == "dark" and footer is None:
-        artwork = OUT / "social" / SOCIAL_ARTWORK[name]
+    key = artwork_key(name)
+    if key in SOCIAL_ARTWORK and theme == "dark" and footer is None:
+        artwork = OUT / "social" / SOCIAL_ARTWORK[key]
         if path.resolve() != artwork.resolve():
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(artwork, path)
         return
+
+    target = path.resolve()
+    reserved = {file.casefold() for file in SOCIAL_ARTWORK.values()} | {"profile.png"}
+    if target.parent == (OUT / "social").resolve() and target.name.casefold() in reserved:
+        raise ValueError("use --out DIR to preserve the original artwork")
 
     W, H = 1280, 640
     t = THEMES[theme]
@@ -414,7 +449,6 @@ def social_card(
         body.append(mark)
         body.append(text("Native medical imaging models", 76, 410, 36, t["muted"])[0])
         body.append(text("on Apple Silicon", 76, 456, 36, t["muted"])[0])
-        footer = footer or "github.com/MedMLX"
     else:
         mark, _ = lockup(theme, 72, 64, 44)
         body.append(mark)
@@ -424,8 +458,8 @@ def social_card(
         body.append(text(name, 70, 300, size, t["fg"], wght=600, tracking=-0.01)[0])
         for k, line in enumerate(wrap(description or "", 30, 640)[:3]):
             body.append(text(line, 72, 300 + 66 + k * 42, 30, t["muted"])[0])
-        footer = footer or f"github.com/MedMLX/{name}"
-    body.append(text(footer, 72, 572, 22, t["accent"], kind="mono")[0])
+    if footer:
+        body.append(text(footer, 72, 572, 22, t["accent"], kind="mono")[0])
     svg = svg_doc(W, H, "".join(body), name)
     path.parent.mkdir(parents=True, exist_ok=True)
     cairosvg.svg2png(bytestring=svg.encode(), write_to=str(path))
@@ -448,7 +482,7 @@ def main() -> None:
     s.add_argument("--org", help="build a card for every repository in this GitHub organization")
     s.add_argument("--private", action="store_true", help="include private repositories with --org")
     s.add_argument("--out", type=Path, default=OUT / "social")
-    s.add_argument("--footer", help="replace the github.com link at the bottom of the card")
+    s.add_argument("--footer", help="add text at the bottom of the generated card")
     a = p.parse_args(namespace=Arguments())
     if a.cmd != "social":
         build_all()
@@ -468,10 +502,11 @@ def main() -> None:
         p.error("social needs REPO or --org")
     for r in repos:
         name = r["name"]
-        filename = SOCIAL_ARTWORK.get(name, f"{name}.png")
-        if a.footer is not None and name in SOCIAL_ARTWORK and a.out.resolve() == (OUT / "social").resolve():
-            p.error("use --out DIR for a custom footer to preserve the original artwork")
-        social_card(name, r["description"], a.out / filename, footer=a.footer)
+        filename = SOCIAL_ARTWORK.get(artwork_key(name), f"{name}.png")
+        try:
+            social_card(name, r["description"], a.out / filename, footer=a.footer)
+        except ValueError as error:
+            p.error(str(error))
 
 
 if __name__ == "__main__":

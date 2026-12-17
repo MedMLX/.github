@@ -70,7 +70,7 @@ result = medmlx.run(
 
 ## Models
 
-<img alt="MedMLX outputs across CT, simulated FDG PET, radiographs, endoscopy and MRI" src="https://raw.githubusercontent.com/MedMLX/medmlx/main/docs/gallery.jpg" width="100%">
+<img alt="MedMLX outputs across CT, simulated FDG PET, radiographs, endoscopy and MRI" src="https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg" width="100%">
 
 <details>
 <summary>Browse models by task, repository and input</summary>

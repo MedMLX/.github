@@ -12,7 +12,6 @@ The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask
 | `mark-on-dark.svg`, `mark-on-light.svg` | Mark without a tile |
 | `lockup-on-dark.svg`, `lockup-on-light.svg` | Mark and wordmark, with PNGs at 240 px tall |
 | `medmlx.png` | Shared GitHub and Hugging Face profile banner with SIAM, TotalSegmentator and Radiomics outputs, 1600 × 480. [Image credits](https://medmlx.org/assets/hero/credits.html) |
-| `banner-dark.svg`, `banner-light.svg` | Synthetic CT header with a horizontal wordmark directly on the background, with PNGs at 1600 × 480 |
 | [`social/MedMLX.png`](social/MedMLX.png) | GitHub profile repository preview with paired muscle and rib labels, 1280 × 640 |
 | [`social/mlx-segment-ct.png`](social/mlx-segment-ct.png) | MLX-Segment-CT repository preview with a VISTA-3D abdominal segmentation |
 | [`social/medmlx-package.png`](social/medmlx-package.png) | Python, CLI and MCP package preview with TotalSegmentator |
@@ -47,19 +46,15 @@ mark for lockups and other icon uses.
 
 IBM Plex Sans SemiBold for the wordmark and titles, IBM Plex Sans Regular for body text, and IBM Plex Mono for code and labels. All three are under the SIL Open Font License. The SVGs contain text as outlines and render without the fonts installed.
 
-## Banner image
-
-`tools/phantom.py` draws the CT slice in the light and dark SVG banners from hand-placed ellipses. The white region (black on light) is a liver mask. Its center voxel and four neighbors repeat the mark. The light version prints the slice as a negative.
-
 ## Regenerating
 
 ```bash
 uv sync --locked
-.venv/bin/python tools/make_brand.py                                  # marks and banners
+.venv/bin/python tools/make_brand.py                                  # marks, lockups and avatars
 .venv/bin/python tools/social_preview.py "ModelName" a.png b.png -o social.png
 ```
 
-`tools/social_preview.py` builds a 1280 × 640 black preview with the MedMLX wordmark and display title above the images. Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed. The renderer enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies selected artwork for repositories in `SOCIAL_ARTWORK`. Use `--footer` only for a custom line of text. Keep the package and profile filenames distinct on case-insensitive drives.
+`tools/social_preview.py` builds a 1280 × 640 black preview with the MedMLX wordmark and display title above the images. Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed. The renderer enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies selected artwork for repositories in `SOCIAL_ARTWORK`. For a text-only draft, use `--footer` with `--out DIR`. Keep the package and profile filenames distinct on case-insensitive drives.
 
 The PNG renderer requires the native Cairo library. On macOS, run
 `brew install cairo` and `export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib"`

@@ -1,7 +1,7 @@
 """Build the MedMLX brand assets in brand/.
 
     python tools/make_brand.py
-        mark, lockups, avatar and profile banners
+        marks, lockups and avatars
 
     python tools/make_brand.py social REPO "Description"
         social preview card for one repository
@@ -30,7 +30,6 @@ from xml.sax.saxutils import escape
 import cairosvg
 
 sys.path.insert(0, str(Path(__file__).parent))
-import phantom
 from textpath import cap_height, text_path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,11 +85,6 @@ SILVER = "#E5E5E5"
 WHITE = "#FFFFFF"
 MUTED_ON_DARK = "#A1A1A6"
 MUTED_ON_LIGHT = "#6E6E73"
-CT_LOW = "#141414"  # darkest CT gray on dark
-CT_HIGH = "#ADADAD"  # brightest CT gray, kept below white so the mask stands out
-PRINT_LOW = "#EDEDED"  # on light, the scan is printed as a negative: PRINT_LOW..PRINT_HIGH
-PRINT_HIGH = "#8A8A8A"
-
 type ThemeName = Literal["dark", "light"]
 type FontKind = Literal["sans", "mono"]
 
@@ -103,8 +97,6 @@ class Theme(TypedDict):
     on: str
     center: str
     off: str
-    air: tuple[str, float]
-    scan: tuple[str, str]
 
 
 class Repository(TypedDict):
@@ -128,9 +120,9 @@ class Arguments(argparse.Namespace):
 
 THEMES: dict[ThemeName, Theme] = {
     "dark": Theme(bg=BLACK, fg=WHITE, muted=MUTED_ON_DARK, accent=WHITE,
-                 on=WHITE, center=GRAY, off=GRAPHITE, air=(WHITE, 0.05), scan=(CT_LOW, CT_HIGH)),
+                 on=WHITE, center=GRAY, off=GRAPHITE),
     "light": Theme(bg=WHITE, fg=BLACK, muted=MUTED_ON_LIGHT, accent=BLACK,
-                  on=BLACK, center=GRAY, off=SILVER, air=(BLACK, 0.04), scan=(PRINT_LOW, PRINT_HIGH)),
+                  on=BLACK, center=GRAY, off=SILVER),
 }
 
 # Mark geometry, in a 100-unit tile: a 3x3 voxel grid whose plus-shaped cells are
@@ -268,83 +260,6 @@ def wrap(s: str, size: float, max_w: float, wght: float = 400) -> list[str]:
     return lines
 
 
-# Voxel CT slice
-
-def _mix(a: str, b: str, t: float) -> str:
-    channels_a = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
-    channels_b = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(p + (q - p) * t):02X}" for p, q in zip(channels_a, channels_b))
-
-
-def _smooth(e0: float, e1: float, x: float) -> float:
-    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
-    return t * t * (3 - 2 * t)
-
-
-def voxel_field(
-    theme: ThemeName, w: float, h: float, pitch: float, body_cx: float, body_cy: float,
-    body_w: float, air_fade: tuple[float, float, float] | None = None,
-) -> str:
-    """Return SVG elements for a synthetic voxel grid over the requested area.
-
-    ``body_cx`` and ``body_cy`` position the phantom center; ``body_w`` and
-    ``pitch`` determine its scale and grid spacing. The liver mask overlays the
-    scan; its rounded centroid and in-mask neighbors form the focus mark.
-    ``air_fade``, if given, is (x0, x1, floor): empty voxels fade from ``floor``
-    opacity left of x0 to full opacity right of x1, keeping text areas quiet.
-    """
-    t = THEMES[theme]
-    gap = max(2.0, pitch * 0.16)
-    size = pitch - gap
-    cols, rows = int(w // pitch) + 1, int(h // pitch) + 1
-    x0 = (w - cols * pitch) / 2 + gap / 2
-    y0 = (h - rows * pitch) / 2 + gap / 2
-    voxel = 1.88 / (body_w / pitch)
-    vals, mask = phantom.sample(cols, rows, (body_cx - x0) / pitch, (body_cy - y0) / pitch, voxel)
-
-    mr = [(r, c) for r in range(rows) for c in range(cols) if mask[r][c]]
-    focus = (round(sum(r for r, _ in mr) / len(mr)), round(sum(c for _, c in mr) / len(mr))) if mr else None
-    arms: set[tuple[int, int]] = {(focus[0] + dr, focus[1] + dc) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))} if focus else set()
-
-    groups: dict[tuple[int, str, float], list[tuple[int, int]]] = {}
-
-    def put(fill: str, op: float, r: int, c: int, layer: int = 0) -> None:
-        groups.setdefault((layer, fill, op), []).append((c, r))
-
-    air_fill, air_op = t["air"]
-    for r in range(rows):
-        for c in range(cols):
-            v = vals[r][c]
-            if v is None:
-                op = air_op
-                if air_fade:
-                    fx0, fx1, floor = air_fade
-                    op *= floor + (1 - floor) * _smooth(fx0, fx1, x0 + c * pitch)
-                put(air_fill, round(op, 3), r, c)
-                continue
-            put(_mix(*t["scan"], round(v * 24) / 24), 1, r, c)
-            if not mask[r][c]:
-                continue
-            if (r, c) == focus:
-                put(t["center"], 1, r, c, layer=2)
-            elif (r, c) in arms:
-                put(t["on"], 1, r, c, layer=1)
-            else:
-                edge = any(not (0 <= r + dr < rows and 0 <= c + dc < cols and mask[r + dr][c + dc])
-                           for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-                put(t["on"], 0.9 if edge else 0.5, r, c, layer=1)
-
-    out = [f'<defs><rect id="v" width="{num(size)}" height="{num(size)}" rx="{num(size * 0.14)}"/></defs>']
-    # scan voxels first, then the mask overlay, then the focus voxel on top
-    for key in sorted(groups, key=lambda k: k[0]):
-        _, fill, op = key
-        uses = "".join(f'<use xlink:href="#v" x="{num(x0 + c * pitch)}" y="{num(y0 + r * pitch)}"/>'
-                       for c, r in groups[key])
-        opacity = "" if op == 1 else f' fill-opacity="{op}"'
-        out.append(f'<g fill="{fill}"{opacity}>{uses}</g>')
-    return "".join(out)
-
-
 # Assets
 
 def build_avatar() -> None:
@@ -389,28 +304,6 @@ def build_marks() -> None:
         write(f"lockup-on-{theme}.svg", svg_doc(w, 120, body, "MedMLX"), png_scale=2)
 
 
-def build_banners() -> None:
-    """Write profile banners with a horizontal wordmark and synthetic CT image."""
-    W, H, R = 1600, 480, 28
-    for theme, t in THEMES.items():
-        sub_fill = GRAY if theme == "dark" else "#48484D"
-        sec_fill = "#C4C4C9" if theme == "dark" else "#48484D"
-        body = [f'<clipPath id="r"><rect width="{W}" height="{H}" rx="{R}"/></clipPath>',
-                f'<rect width="{W}" height="{H}" rx="{R}" fill="{t["bg"]}"/>',
-                f'<g clip-path="url(#r)">{voxel_field(theme, W, H, 18, 1250, 240, 620, air_fade=(540, 1000, 0.08))}</g>']
-        logo, _ = wordmark(theme, 96, 206, 82)
-        body.extend([
-            logo,
-            text("Native medical imaging models", 96, 276, 31, t["fg"])[0],
-            text("on Apple Silicon", 96, 317, 31, sec_fill)[0],
-            text("segmentation · detection · synthesis · vision-language · radiomics",
-                 96, 370, 16, sub_fill, kind="mono")[0],
-        ])
-
-        write(f"banner-{theme}.svg", svg_doc(W, H, "".join(body), "MedMLX: native medical imaging models on Apple Silicon"),
-              png_scale=1)
-
-
 def artwork_key(name: str) -> str:
     """Match GitHub's repository casing while preserving the organization alias."""
     return name if name == "MedMLX" else name.lower()
@@ -442,22 +335,20 @@ def social_card(
 
     W, H = 1280, 640
     t = THEMES[theme]
-    body = [f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
-            voxel_field(theme, W, H, 20, 1135, 330, 660, air_fade=(560, 860, 0.2))]
+    body = [f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>']
     if name == "MedMLX":
-        mark, _ = lockup(theme, 72, 196, 120)
+        mark, _ = wordmark(theme, 66, 289, 136)
         body.append(mark)
-        body.append(text("Native medical imaging models", 76, 410, 36, t["muted"])[0])
-        body.append(text("on Apple Silicon", 76, 456, 36, t["muted"])[0])
+        body.append(text("Medical imaging. Native on Mac.", 72, 397, 52, t["muted"])[0])
     else:
-        mark, _ = lockup(theme, 72, 64, 44)
+        mark, _ = wordmark(theme, 70, 121, 48)
         body.append(mark)
-        size = 80
-        while size > 40 and text_path(font("sans"), name, size, wght=600, tracking=-0.01)[1] > 660:
+        size = 90
+        while size > 40 and text_path(font("sans"), name, size, wght=600, tracking=-0.01)[1] > W - 144:
             size -= 2
-        body.append(text(name, 70, 300, size, t["fg"], wght=600, tracking=-0.01)[0])
-        for k, line in enumerate(wrap(description or "", 30, 640)[:3]):
-            body.append(text(line, 72, 300 + 66 + k * 42, 30, t["muted"])[0])
+        body.append(text(name, 68, 292, size, t["fg"], wght=600, tracking=-0.01)[0])
+        for k, line in enumerate(wrap(description or "", 40, W - 144)[:3]):
+            body.append(text(line, 72, 368 + k * 52, 40, t["muted"])[0])
     if footer:
         body.append(text(footer, 72, 572, 22, t["accent"], kind="mono")[0])
     svg = svg_doc(W, H, "".join(body), name)
@@ -469,7 +360,6 @@ def social_card(
 def build_all() -> None:
     build_marks()
     build_github_avatar()
-    build_banners()
 
 
 def main() -> None:

@@ -15,7 +15,7 @@ Community support, organization profile and shared branding for native medical i
 | [profile/README.md](profile/README.md) | GitHub organization landing page |
 | [SUPPORT.md](SUPPORT.md) | Model requests, questions, bug reports and shared work |
 | [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) | Default model request and bug report forms, plus discussion links |
-| [brand/](brand/) | Logos, banners and social images |
+| [brand/](brand/) | Logos, profile banner and social images |
 | [brand guide](brand/README.md) | Colors, typography and asset usage |
 | [huggingface/](huggingface/) | Hugging Face organization card |
 | [tools/](tools/) | Asset generators |
@@ -31,7 +31,7 @@ DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib" .venv/bin/python tools/m
 ```
 
 The first run downloads IBM Plex fonts into the ignored `tools/.fonts/` cache.
-The command rebuilds the marks and banners. The [profile preview](brand/social/MedMLX.png) stays unchanged. See the [brand guide](brand/README.md#regenerating) for individual
+The command rebuilds the marks, lockups and avatars. The [profile banner](brand/medmlx.png) and [previews](brand/social/) use the approved model outputs. See the [brand guide](brand/README.md#regenerating) for individual
 repository cards and their output directory.
 
 Run `make qa` for lint and type checks. Pyright requires Node.js on `PATH`.

@@ -16,6 +16,7 @@ class SocialPreviewTest(unittest.TestCase):
         files = {
             ".github": "MedMLX.png",
             "medmlx": "medmlx-package.png",
+            "medmlx.org": "medmlx.org.png",
             "mlx-segment-ct": "mlx-segment-ct.png",
         }
         with TemporaryDirectory() as work:

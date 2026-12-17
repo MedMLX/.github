@@ -16,6 +16,7 @@ The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask
 | [`social/MedMLX.png`](social/MedMLX.png) | GitHub profile repository preview with the SIAM cutaway, 1280 × 640 |
 | [`social/mlx-segment-ct.png`](social/mlx-segment-ct.png) | MLX-Segment-CT repository preview with the VISTA-3D segmentation |
 | [`social/medmlx-package.png`](social/medmlx-package.png) | Python, CLI and MCP package preview with TotalSegmentator |
+| [`social/medmlx.org.png`](social/medmlx.org.png) | Website repository preview with the SynthSeg cortical surface |
 | `social/` | Repository social preview images, 1280 × 640 |
 
 ## Color
@@ -58,7 +59,7 @@ uv sync --locked
 .venv/bin/python tools/social_preview.py "ModelName" a.png b.png -o social.png
 ```
 
-`tools/social_preview.py` builds the standard 1280 × 640 pure-black repository social preview (slim top bar with the crimson/white `MedMLX` wordmark left and clean display title right, full-width visuals below). Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed; it enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies the original artwork for `.github`, `mlx-segment-ct` and `medmlx`. The package filename keeps it distinct from the profile on case-insensitive drives.
+`tools/social_preview.py` builds a 1280 × 640 black preview with the MedMLX wordmark and display title above the images. Pass `--trim`, `--zero-bg 12`, `--gap 32`, or `--rows 2` as needed. The renderer enforces GitHub's 1 MB PNG limit. `tools/make_brand.py social` copies the original artwork for `.github`, `mlx-segment-ct`, `medmlx` and `medmlx.org`. The package filename keeps it distinct from the profile on case-insensitive drives.
 
 The PNG renderer requires the native Cairo library. On macOS, run
 `brew install cairo` and `export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib"`
@@ -76,11 +77,11 @@ GitHub has no API for organization avatars or social preview images. Upload the 
 Run these commands from the repository root with the website checkout alongside it.
 The GitHub profile preview uses the SIAM cutaway from [OpenNeuro ds000001](https://openneuro.org/datasets/ds000001) (CC0).
 Use [`social/MedMLX.png`](social/MedMLX.png) for the `.github` repository.
-The website and RadImageNet previews use the [gallery images](https://medmlx.org/assets/hero/credits.html).
+The [image credits](https://medmlx.org/assets/hero/credits.html) cover the SynthSeg and RadImageNet previews.
 
 ```bash
 hero=../medmlx.org/site/assets/hero
 preview=.venv/bin/python
-"$preview" tools/social_preview.py medmlx.org "$hero"/{catalog-mlx-segment-ct,catalog-siam,catalog-segresnet-mlx}.webp --trim -o brand/social/medmlx.org.png
+"$preview" tools/make_brand.py social medmlx.org --out "$OUTPUT"
 "$preview" tools/social_preview.py RadImageNet "$hero/catalog-radimagenet-mlx.webp" --trim -o brand/social/radimagenet-mlx.png
 ```

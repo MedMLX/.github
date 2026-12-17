@@ -40,6 +40,7 @@ SOCIAL_ARTWORK = {
     "MedMLX": "MedMLX.png",
     ".github": "MedMLX.png",
     "medmlx": "medmlx-package.png",
+    "medmlx.org": "medmlx.org.png",
     "mlx-segment-ct": "mlx-segment-ct.png",
 }
 FONT_DIR = Path(__file__).parent / ".fonts"

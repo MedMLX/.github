@@ -61,4 +61,4 @@ codex mcp add medmlx -- "$(uv tool dir --bin)/medmlx" serve --root "$HOME/medmlx
 
 Sandoval J, Sandoval A Jr, Saleem A. MedMLX: On-Device Medical Imaging AI for Apple Silicon. *medRxiv*. 2026. [doi:10.64898/2026.10.28.26366762](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1) · [Citation file](https://github.com/MedMLX/medmlx/blob/main/CITATION.cff) · [Image credits](https://medmlx.org/assets/hero/credits.html)
 
-Built by the [AI-IR Research Group](https://ai-ir.org/) at the University of Texas Medical Branch.
+Built by [Joseph Sandoval](https://josephsandoval.org/) and [Alfredo Sandoval Jr.](https://alfredo-sandoval.com/) in the [AI-IR Research Group](https://ai-ir.org/) at the University of Texas Medical Branch.

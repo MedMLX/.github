@@ -26,7 +26,7 @@ Open an issue in the repository for the affected package. The
 [model catalog](https://medmlx.org/models/) links to each runtime's repository.
 
 - [API, CLI or MCP server](https://github.com/MedMLX/medmlx/issues/new/choose)
-- [Website](https://github.com/MedMLX/medmlx.org/issues/new/choose)
+- [Website](https://github.com/MedMLX/.github/issues/new?title=%5BWebsite%5D%3A+)
 
 Include the package version, environment, steps to reproduce, expected behavior
 and actual behavior. Add the relevant error message when available.

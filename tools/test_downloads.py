@@ -69,6 +69,21 @@ class DownloadsTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             downloads.collect_all(specs=[spec], get_json=get)
 
+    def test_package_without_public_github_counts_pypi_and_weights(self) -> None:
+        spec = downloads.RepoSpec("model", None, "model-mlx", ("MedMLX/weights",))
+
+        def get(url: str, _headers: Mapping[str, str] | None) -> object:
+            if "huggingface.co/api/models" in url:
+                return [{"id": "MedMLX/weights", "downloadsAllTime": 57}]
+            if "pypistats.org/api/packages/model-mlx/overall" in url:
+                return {"data": [{"category": "without_mirrors", "date": "2026-12-06", "downloads": 154}]}
+            raise AssertionError(f"unexpected URL: {url}")
+
+        rows, _, unmapped = downloads.collect_all(specs=[spec], get_json=get)
+        self.assertEqual(downloads.compute_org_totals(rows, unmapped), (154, 57, 0, 211))
+        report = downloads.render_markdown_report(rows, unmapped, updated_utc="2026-12-07 17:00 UTC")
+        self.assertIn("[model](https://pypi.org/project/model-mlx/)", report)
+
     def test_collect_all_overlaps_services_and_preserves_pypi_pacing(self) -> None:
         specs = (
             downloads.RepoSpec("medmlx", "medmlx", "medmlx", ()),

@@ -1,37 +1,37 @@
 # MedMLX Downloads
 
-Updated `2026-12-24 20:53 UTC`.
+Updated `2026-12-25 13:37 UTC`.
 
-**Total across MedMLX packages and weights:** `43,171` (PyPI `38,453` · Hugging Face `4,429` · GitHub Releases `289`).
+**Total across MedMLX packages and weights:** `45,191` (PyPI `40,122` · Hugging Face `4,728` · GitHub Releases `341`).
 
 | Repository | PyPI | Hugging Face | GitHub Releases | Total |
 | :--- | ---: | ---: | ---: | ---: |
-| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | 2,230 | 712 | 14 | **2,956** |
-| [medmlx](https://github.com/MedMLX/medmlx) | 2,827 | 0 | 30 | **2,857** |
-| [sam3-mlx](https://github.com/MedMLX/sam3-mlx) | 2,691 | 137 | 6 | **2,834** |
-| [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | 2,114 | 454 | 14 | **2,582** |
-| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | 2,119 | 185 | 21 | **2,325** |
-| [segresnet-mlx](https://github.com/MedMLX/segresnet-mlx) | 2,137 | 113 | 10 | **2,260** |
-| [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | 1,715 | 262 | 10 | **1,987** |
-| [medsam2-mlx](https://github.com/MedMLX/medsam2-mlx) | 1,672 | 267 | 9 | **1,948** |
-| [lesiondiffusion-mlx](https://github.com/MedMLX/lesiondiffusion-mlx) | 1,723 | 154 | 20 | **1,897** |
-| [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | 1,874 | 0 | 21 | **1,895** |
-| [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | 1,656 | 173 | 10 | **1,839** |
-| [mlx-generate-ctmr](https://github.com/MedMLX/mlx-generate-ctmr) | 1,568 | 149 | 19 | **1,736** |
-| [swin-unetr-mlx](https://github.com/MedMLX/swin-unetr-mlx) | 1,489 | 143 | 16 | **1,648** |
-| [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | 1,422 | 132 | 10 | **1,564** |
-| [flexible-unet-mlx](https://github.com/MedMLX/flexible-unet-mlx) | 1,414 | 118 | 8 | **1,540** |
-| [biomedparse-mlx](https://github.com/MedMLX/biomedparse-mlx) | 1,405 | 125 | 8 | **1,538** |
-| [flexray-mlx](https://github.com/MedMLX/flexray-mlx) | 1,358 | 131 | 8 | **1,497** |
-| [unest-mlx](https://github.com/MedMLX/unest-mlx) | 1,340 | 138 | 12 | **1,490** |
-| [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | 1,336 | 132 | 10 | **1,478** |
-| [fdg-pet-ct-mlx](https://github.com/MedMLX/fdg-pet-ct-mlx) | 1,353 | 0 | 8 | **1,361** |
-| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | 1,336 | 0 | 13 | **1,349** |
-| [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | 918 | 347 | 4 | **1,269** |
-| [merlin-mlx](https://github.com/MedMLX/merlin-mlx) | 283 | 83 | 8 | **374** |
-| [nninteractive-mlx](https://github.com/MedMLX/nninteractive-mlx) | 164 | 60 | 0 | **224** |
-| [unigradicon-mlx](https://github.com/MedMLX/unigradicon-mlx) | 155 | 62 | 0 | **217** |
-| [biomedclip-mlx](https://pypi.org/project/biomedclip-mlx/) | 154 | 57 | 0 | **211** |
+| [nnunet-mlx](https://github.com/MedMLX/nnunet-mlx) | 2,323 | 757 | 14 | **3,094** |
+| [medmlx](https://github.com/MedMLX/medmlx) | 2,895 | 0 | 32 | **2,927** |
+| [sam3-mlx](https://github.com/MedMLX/sam3-mlx) | 2,762 | 149 | 8 | **2,919** |
+| [mlx-reason-ct](https://github.com/MedMLX/mlx-reason-ct) | 2,176 | 464 | 16 | **2,656** |
+| [totalsegmentator-mlx](https://github.com/MedMLX/totalsegmentator-mlx) | 2,191 | 201 | 23 | **2,415** |
+| [segresnet-mlx](https://github.com/MedMLX/segresnet-mlx) | 2,196 | 121 | 12 | **2,329** |
+| [mlx-segment-ct](https://github.com/MedMLX/mlx-segment-ct) | 1,779 | 275 | 12 | **2,066** |
+| [medsam2-mlx](https://github.com/MedMLX/medsam2-mlx) | 1,738 | 280 | 11 | **2,029** |
+| [lesiondiffusion-mlx](https://github.com/MedMLX/lesiondiffusion-mlx) | 1,788 | 166 | 24 | **1,978** |
+| [mlx-radiomics](https://github.com/MedMLX/mlx-radiomics) | 1,939 | 0 | 23 | **1,962** |
+| [synthseg-mlx](https://github.com/MedMLX/synthseg-mlx) | 1,727 | 184 | 12 | **1,923** |
+| [mlx-generate-ctmr](https://github.com/MedMLX/mlx-generate-ctmr) | 1,640 | 160 | 21 | **1,821** |
+| [swin-unetr-mlx](https://github.com/MedMLX/swin-unetr-mlx) | 1,559 | 152 | 18 | **1,729** |
+| [radimagenet-mlx](https://github.com/MedMLX/radimagenet-mlx) | 1,485 | 142 | 12 | **1,639** |
+| [flexible-unet-mlx](https://github.com/MedMLX/flexible-unet-mlx) | 1,474 | 127 | 10 | **1,611** |
+| [biomedparse-mlx](https://github.com/MedMLX/biomedparse-mlx) | 1,465 | 132 | 10 | **1,607** |
+| [unest-mlx](https://github.com/MedMLX/unest-mlx) | 1,408 | 147 | 14 | **1,569** |
+| [flexray-mlx](https://github.com/MedMLX/flexray-mlx) | 1,420 | 137 | 10 | **1,567** |
+| [lung-nodule-mlx](https://github.com/MedMLX/lung-nodule-mlx) | 1,397 | 140 | 12 | **1,549** |
+| [fdg-pet-ct-mlx](https://github.com/MedMLX/fdg-pet-ct-mlx) | 1,410 | 0 | 8 | **1,418** |
+| [med-vlm-mlx](https://github.com/MedMLX/med-vlm-mlx) | 1,402 | 0 | 15 | **1,417** |
+| [musclemap-mlx](https://github.com/MedMLX/musclemap-mlx) | 991 | 363 | 6 | **1,360** |
+| [merlin-mlx](https://github.com/MedMLX/merlin-mlx) | 349 | 90 | 10 | **449** |
+| [nninteractive-mlx](https://github.com/MedMLX/nninteractive-mlx) | 233 | 70 | 4 | **307** |
+| [unigradicon-mlx](https://github.com/MedMLX/unigradicon-mlx) | 220 | 77 | 4 | **301** |
+| [biomedclip-mlx](https://pypi.org/project/biomedclip-mlx/) | 155 | 66 | 0 | **221** |
 
 ## Shared runtime library
 
@@ -39,15 +39,16 @@ Updated `2026-12-24 20:53 UTC`.
 
 | Package | PyPI | Hugging Face | GitHub Releases | Total |
 | :--- | ---: | ---: | ---: | ---: |
-| [medmlx-core](https://pypi.org/project/medmlx-core/) | 4,210 | 0 | 26 | **4,236** |
+| [medmlx-core](https://pypi.org/project/medmlx-core/) | 4,539 | 0 | 26 | **4,565** |
 
 ## Additional Hugging Face repositories
 
 | Model repository | Hugging Face (all-time) |
 | :--- | ---: |
-| [MedMLX/merlin-five-year](https://huggingface.co/MedMLX/merlin-five-year) | 72 |
-| [MedMLX/merlin-report](https://huggingface.co/MedMLX/merlin-report) | 114 |
-| [MedMLX/merlin-text](https://huggingface.co/MedMLX/merlin-text) | 109 |
+| [MedMLX/merlin-five-year](https://huggingface.co/MedMLX/merlin-five-year) | 81 |
+| [MedMLX/merlin-report](https://huggingface.co/MedMLX/merlin-report) | 121 |
+| [MedMLX/merlin-text](https://huggingface.co/MedMLX/merlin-text) | 124 |
+| [MedMLX/mlx-reason-ct-bf16](https://huggingface.co/MedMLX/mlx-reason-ct-bf16) | 2 |
 
 ## Methodology
 

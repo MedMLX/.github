@@ -38,7 +38,6 @@ OUT = ROOT / "brand"
 SOCIAL_ARTWORK = {
     ".github": "MedMLX.png",
     "MedMLX": "MedMLX.png",
-    "biomedclip-mlx": "biomedclip-mlx.png",
     "biomedparse-mlx": "biomedparse-mlx.png",
     "fdg-pet-ct-mlx": "fdg-pet-ct-mlx.png",
     "flexible-unet-mlx": "flexible-unet-mlx.png",

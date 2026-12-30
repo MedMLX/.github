@@ -37,7 +37,7 @@ ReleaseFilter = Literal["all", "exclude_core", "core_only"]
 @dataclass(frozen=True)
 class RepoSpec:
     slug: str
-    github_repo: str | None
+    github_repo: str
     pypi: str
     hf_repos: tuple[str, ...] = ()
     release_filter: ReleaseFilter = "all"
@@ -47,7 +47,7 @@ class RepoSpec:
 @dataclass(frozen=True)
 class RepoCounts:
     slug: str
-    github_repo: str | None
+    github_repo: str
     pypi_package: str
     hf_repos: tuple[str, ...]
     pypi_total: int
@@ -78,7 +78,6 @@ REPOS: tuple[RepoSpec, ...] = (
         release_filter="core_only",
         include_in_org_total=False,
     ),
-    RepoSpec("biomedclip-mlx", None, "biomedclip-mlx", ("MedMLX/biomedclip-mlx",)),
     RepoSpec("biomedparse-mlx", "biomedparse-mlx", "biomedparse-mlx", ("MedMLX/biomedparse-v2-mlx",)),
     RepoSpec("fdg-pet-ct-mlx", "fdg-pet-ct-mlx", "fdg-pet-ct-mlx", ()),
     RepoSpec(
@@ -505,10 +504,7 @@ def collect_all(
     abort = threading.Event()
 
     def release_counts() -> dict[str, tuple[int, int]]:
-        # Some public packages and weights have no public GitHub repository.
-        repositories = dict.fromkeys(
-            spec.github_repo for spec in specs if spec.github_repo is not None
-        )
+        repositories = dict.fromkeys(spec.github_repo for spec in specs)
         counts: dict[str, tuple[int, int]] = {}
         for repo in repositories:
             if abort.is_set():
@@ -579,9 +575,7 @@ def collect_all(
             hf_counts[repo].downloads_30d for repo in spec.hf_repos if repo in hf_counts
         )
 
-        non_core_gh, core_gh = (
-            gh_cache[spec.github_repo] if spec.github_repo is not None else (0, 0)
-        )
+        non_core_gh, core_gh = gh_cache[spec.github_repo]
         if spec.release_filter == "core_only":
             gh_total = core_gh
         elif spec.release_filter == "exclude_core":
@@ -652,10 +646,7 @@ def render_markdown_report(
         "| :--- | ---: | ---: | ---: | ---: |",
     ]
     for row in user_rows:
-        if row.github_repo is None:
-            repo_link = f"[{row.slug}](https://pypi.org/project/{row.pypi_package}/)"
-        else:
-            repo_link = f"[{row.slug}](https://github.com/{ORG}/{row.github_repo})"
+        repo_link = f"[{row.slug}](https://github.com/{ORG}/{row.github_repo})"
         lines.append(
             f"| {repo_link} | {row.pypi_total:,} | {row.hf_total:,} "
             f"| {row.github_releases:,} | **{row.total:,}** |"

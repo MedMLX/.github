@@ -1,16 +1,11 @@
 # MedMLX brand assets
 
-## Mark
-
-The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask and the center cell is the voxel in focus. Keep at least one voxel width of clear space around it, and draw it only in black, white and gray.
+## Files
 
 | File | Use |
 |---|---|
 | `avatar.svg`, `avatar.png` | Stacked crimson Med / neutral MLX wordmark on white; 1024 px square PNG |
 | `github-avatar.svg`, `github-avatar.png` | Horizontal MedMLX wordmark on black; PNG is 1024 px square for the GitHub organization |
-| `mark.svg`, `mark.png` | Mark on a rounded tile |
-| `mark-on-dark.svg`, `mark-on-light.svg` | Mark without a tile |
-| `lockup-on-dark.svg`, `lockup-on-light.svg` | Mark and wordmark, with PNGs at 240 px tall |
 | `medmlx.png` | Shared GitHub and Hugging Face profile banner with SIAM, TotalSegmentator and Radiomics outputs, 1600 × 480. [Image credits](https://medmlx.org/assets/hero/credits.html) |
 | [`social/MedMLX.png`](social/MedMLX.png) | GitHub profile repository preview with paired muscle and rib labels, 1280 × 640 |
 | [`social/mlx-segment-ct.png`](social/mlx-segment-ct.png) | MLX-Segment-CT repository preview with a VISTA-3D abdominal segmentation |
@@ -22,25 +17,23 @@ The mark is a 3×3 grid of voxels. The plus-shaped cells are a segmentation mask
 
 | Name | Hex | Use |
 |---|---|---|
-| Black | `#0A0A0A` | Dark background, text and mask on light |
-| White | `#FFFFFF` | Light background, text and mask on dark |
+| Black | `#0A0A0A` | Dark background, text on light |
+| White | `#FFFFFF` | Light background, text on dark |
 | Crimson | `#A51C30` | Med in the wordmark (Harvard crimson) |
-| Gray | `#D5D5D5` | X in the wordmark and center voxel |
-| Graphite | `#262626` | Background voxels on dark |
-| Silver | `#E5E5E5` | Background voxels on light, rules on light |
+| Gray | `#D5D5D5` | X in the wordmark |
+| Silver | `#E5E5E5` | Rules on light |
 | Muted on dark | `#A1A1A6` | Secondary text on Black |
 | Muted on light | `#6E6E73` | Secondary text on White |
 
 The wordmark uses crimson for “Med”, black on light or white on dark for “ML”, and
-the light gray sampled from the Apple MLX reference for “X”. Keep the mark and
-supporting text neutral.
+the light gray sampled from the Apple MLX reference for “X”. Keep supporting text
+neutral.
 
 ## Avatar
 
 The GitHub organization avatar uses the horizontal wordmark on black, with room
 for a circular crop. The stacked wordmark on white remains available for other
-services. In both versions “Med” is crimson and “X” is light gray. Keep the voxel
-mark for lockups and other icon uses.
+services. In both versions “Med” is crimson and “X” is light gray.
 
 ## Type
 
@@ -50,7 +43,7 @@ IBM Plex Sans SemiBold for the wordmark and titles, IBM Plex Sans Regular for bo
 
 ```bash
 uv sync --locked
-.venv/bin/python tools/make_brand.py                                  # marks, lockups and avatars
+.venv/bin/python tools/make_brand.py                                  # avatars
 .venv/bin/python tools/social_preview.py "ModelName" a.png b.png -o social.png
 ```
 
@@ -69,7 +62,7 @@ GitHub has no API for organization avatars or social preview images. Upload the 
 
 ### Repository previews from the model gallery
 
-The [profile preview](social/MedMLX.png), also available as [profile.png](social/profile.png), pairs the muscle and rib labels from the same [autoPET-III-Lite](https://huggingface.co/datasets/YongchengYAO/autoPET-III-Lite) CT. See the [image credits](https://medmlx.org/assets/hero/credits.html#link-previews) for the sources.
+The [profile preview](social/MedMLX.png) pairs the muscle and rib labels from the same [autoPET-III-Lite](https://huggingface.co/datasets/YongchengYAO/autoPET-III-Lite) CT. See the [image credits](https://medmlx.org/assets/hero/credits.html#link-previews) for the sources.
 
 ```bash
 .venv/bin/python tools/make_brand.py social .github --out "$OUTPUT"

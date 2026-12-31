@@ -31,7 +31,7 @@ DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib" .venv/bin/python tools/m
 ```
 
 The first run downloads IBM Plex fonts into the ignored `tools/.fonts/` cache.
-The command rebuilds the marks, lockups and avatars. The [profile banner](brand/medmlx.png) and [previews](brand/social/) use the approved model outputs. See the [brand guide](brand/README.md#regenerating) for individual
+The command rebuilds the avatars. The [profile banner](brand/medmlx.png) and [previews](brand/social/) use the approved model outputs. See the [brand guide](brand/README.md#regenerating) for individual
 repository cards and their output directory.
 
 Run `make qa` for lint and type checks. Pyright requires Node.js on `PATH`.

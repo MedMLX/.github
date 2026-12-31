@@ -1,7 +1,7 @@
 """Build the MedMLX brand assets in brand/.
 
     python tools/make_brand.py
-        marks, lockups and avatars
+        avatars
 
     python tools/make_brand.py social REPO "Description"
         social preview card for one repository
@@ -77,10 +77,8 @@ FONT_SHA256 = {
 }
 
 BLACK = "#0A0A0A"
-GRAPHITE = "#262626"
 CRIMSON = "#A51C30"
 GRAY = "#D5D5D5"
-SILVER = "#E5E5E5"
 WHITE = "#FFFFFF"
 MUTED_ON_DARK = "#A1A1A6"
 MUTED_ON_LIGHT = "#6E6E73"
@@ -93,9 +91,6 @@ class Theme(TypedDict):
     fg: str
     muted: str
     accent: str
-    on: str
-    center: str
-    off: str
 
 
 class Repository(TypedDict):
@@ -118,17 +113,9 @@ class Arguments(argparse.Namespace):
 
 
 THEMES: dict[ThemeName, Theme] = {
-    "dark": Theme(bg=BLACK, fg=WHITE, muted=MUTED_ON_DARK, accent=WHITE,
-                 on=WHITE, center=GRAY, off=GRAPHITE),
-    "light": Theme(bg=WHITE, fg=BLACK, muted=MUTED_ON_LIGHT, accent=BLACK,
-                  on=BLACK, center=GRAY, off=SILVER),
+    "dark": Theme(bg=BLACK, fg=WHITE, muted=MUTED_ON_DARK, accent=WHITE),
+    "light": Theme(bg=WHITE, fg=BLACK, muted=MUTED_ON_LIGHT, accent=BLACK),
 }
-
-# Mark geometry, in a 100-unit tile: a 3x3 voxel grid whose plus-shaped cells are
-# the mask and whose center cell is the voxel in focus.
-PAD, GAP, RR = 20.0, 3.5, 2.4
-CELL = (100 - 2 * PAD - 2 * GAP) / 3
-GRID = 100 - 2 * PAD  # 60
 
 
 def font(kind: FontKind) -> str:
@@ -187,25 +174,7 @@ def write(name: str, svg: str, png_scale: float | None = None) -> None:
     print("wrote", path.relative_to(ROOT) if name.endswith(".svg") else path.with_suffix(".png").relative_to(ROOT))
 
 
-# Mark and wordmark
-
-def glyph(theme: ThemeName, x: float, y: float, size: float) -> str:
-    """The 3x3 voxel grid, drawn into a size x size box at (x, y)."""
-    t = THEMES[theme]
-    s = size / GRID
-    out: list[str] = []
-    for i in range(3):
-        for j in range(3):
-            if i == j == 1:
-                fill = t["center"]
-            elif i == 1 or j == 1:
-                fill = t["on"]
-            else:
-                fill = t["off"]
-            out.append(f'<rect x="{num(x + j * (CELL + GAP) * s)}" y="{num(y + i * (CELL + GAP) * s)}" '
-                       f'width="{num(CELL * s)}" height="{num(CELL * s)}" rx="{num(RR * s)}" fill="{fill}"/>')
-    return "".join(out)
-
+# Wordmark
 
 def wordmark(theme: ThemeName, x: float, baseline: float, cap: float) -> tuple[str, float]:
     """Draw crimson Med, themed ML, and the reference MLX gray X."""
@@ -221,14 +190,6 @@ def wordmark(theme: ThemeName, x: float, baseline: float, cap: float) -> tuple[s
         paths.append(f'<path d="{d}" fill="{fill}"/>')
         width += w
     return "".join(paths), width
-
-
-def lockup(theme: ThemeName, x: float, y: float, hm: float) -> tuple[str, float]:
-    """Mark plus wordmark. (x, y) is the top left of the mark; returns (svg, width)."""
-    cap = hm / 1.45
-    gap = 0.34 * hm
-    word, w = wordmark(theme, x + hm + gap, y + hm / 2 + cap / 2, cap)
-    return glyph(theme, x, y, hm) + word, hm + gap + w
 
 
 def text(
@@ -292,17 +253,6 @@ def build_github_avatar() -> None:
     write("github-avatar.svg", svg_doc(512, 512, body, "MedMLX"), png_scale=2)
 
 
-def build_marks() -> None:
-    tile = (f'<rect width="100" height="100" rx="22" fill="{BLACK}"/>' + glyph("dark", PAD, PAD, GRID))
-    write("mark.svg", svg_doc(100, 100, tile, "MedMLX"), png_scale=5.12)
-    for theme in THEMES:
-        write(f"mark-on-{theme}.svg", svg_doc(GRID, GRID, glyph(theme, 0, 0, GRID), "MedMLX"))
-    build_avatar()
-    for theme in THEMES:
-        body, w = lockup(theme, 0, 0, 120)
-        write(f"lockup-on-{theme}.svg", svg_doc(w, 120, body, "MedMLX"), png_scale=2)
-
-
 def artwork_key(name: str) -> str:
     """Match GitHub's repository casing while preserving the organization alias."""
     return name if name == "MedMLX" else name.lower()
@@ -328,7 +278,7 @@ def social_card(
         return
 
     target = path.resolve()
-    reserved = {file.casefold() for file in SOCIAL_ARTWORK.values()} | {"profile.png"}
+    reserved = {file.casefold() for file in SOCIAL_ARTWORK.values()}
     if target.parent == (OUT / "social").resolve() and target.name.casefold() in reserved:
         raise ValueError("use --out DIR to preserve the original artwork")
 
@@ -357,7 +307,7 @@ def social_card(
 
 
 def build_all() -> None:
-    build_marks()
+    build_avatar()
     build_github_avatar()
 
 

@@ -15,7 +15,7 @@ class SocialPreviewTest(unittest.TestCase):
     def test_repository_previews_share_one_export_directory(self) -> None:
         # MedMLX and .github both select the organization card.
         files = {name: filename for name, filename in SOCIAL_ARTWORK.items() if name != "MedMLX"}
-        self.assertEqual({p.name for p in (OUT / "social").glob("*.png")}, set(files.values()) | {"profile.png"})
+        self.assertEqual({p.name for p in (OUT / "social").glob("*.png")}, set(files.values()))
         with TemporaryDirectory() as work:
             for repo in files:
                 with patch("sys.argv", ["make_brand.py", "social", repo, "--out", work]):
@@ -34,7 +34,7 @@ class SocialPreviewTest(unittest.TestCase):
             original.write_bytes(b"approved")
             social_card("MLX-Reason-CT", "", original)
             self.assertEqual(original.read_bytes(), b"approved")
-            for name in ("MLX-Reason-CT", "medmlx-package", "profile", "MERLIN-MLX"):
+            for name in ("MLX-Reason-CT", "medmlx-package", "MERLIN-MLX"):
                 with self.subTest(name=name), self.assertRaisesRegex(ValueError, "--out"):
                     social_card(name, "", folder / f"{name}.png", footer="custom")
 

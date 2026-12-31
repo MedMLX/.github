@@ -113,7 +113,9 @@ REPOS: tuple[RepoSpec, ...] = (
         ("MedMLX/mlx-generate-ctmr",),
     ),
     RepoSpec("mlx-radiomics", "mlx-radiomics", "mlxradiomics", ()),
-    RepoSpec("mlx-reason-ct", "mlx-reason-ct", "mlx-reason-ct", ("MedMLX/MLX-Reason-CT",)),
+    RepoSpec("mlx-reason-ct", "mlx-reason-ct", "mlx-reason-ct", (
+        "MedMLX/MLX-Reason-CT", "MedMLX/mlx-reason-ct-bf16",
+    )),
     RepoSpec(
         "mlx-segment-ct",
         "mlx-segment-ct",
@@ -134,7 +136,9 @@ REPOS: tuple[RepoSpec, ...] = (
             "MedMLX/siam",
         ),
     ),
-    RepoSpec("merlin-mlx", "merlin-mlx", "merlin-mlx", ("MedMLX/merlin",)),
+    RepoSpec("merlin-mlx", "merlin-mlx", "merlin-mlx", (
+        "MedMLX/merlin", "MedMLX/merlin-five-year", "MedMLX/merlin-report", "MedMLX/merlin-text",
+    )),
     RepoSpec("radimagenet-mlx", "radimagenet-mlx", "radimagenet-mlx", ("MedMLX/radimagenet-mlx",)),
     RepoSpec("sam3-mlx", "sam3-mlx", "sam3-mlx", ("MedMLX/sam3-interactive",)),
     RepoSpec(

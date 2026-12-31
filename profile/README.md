@@ -13,31 +13,43 @@ Segmentation, detection, registration, synthesis and vision-language models in n
 
 ## Try it
 
-Apple Silicon, macOS 14 or later, [uv](https://docs.astral.sh/uv/).
+On an Apple Silicon Mac with Metal, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run the demo in a fresh folder.
 
 ```sh
 uv tool install --python 3.13 "medmlx[all,mcp]"
-mkdir -p ~/medmlx-work && cd ~/medmlx-work
-curl -fL -o ct.nii.gz https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz
-medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
+medmlx doctor totalsegmentator
+medmlx demo
 ```
 
+The demo downloads a small public CT and 66 MB of weights on first use. It prints organ volumes and saves a labeled preview to `medmlx-demo/preview.png`. For a second run, choose a new folder with `medmlx demo --output second-demo`.
+
 **[Python](https://medmlx.org/python/)**
+
+The CLI runs in its own environment. In your Python project, run `uv add "medmlx[segment]"`.
+Save a 3D CT in Hounsfield units as `ct.nii.gz` and run this example with the project interpreter.
 
 ```python
 import medmlx
 
-medmlx.run("mlx-segment-ct", image_path="ct.nii.gz", output_dir="segment-ct")
+result = medmlx.run(
+    "totalsegmentator", image_path="ct.nii.gz", mode="fast", output_dir="segmentation"
+)
+print(result.outputs["mask"])
 ```
 
 **[MCP](https://medmlx.org/mcp/)**
 
+Create a working folder and run the command for your client.
+
 ```sh
+mkdir -p "$HOME/medmlx-work"
 # Claude Code
 claude mcp add --scope user medmlx -- "$(uv tool dir --bin)/medmlx" serve --root "$HOME/medmlx-work"
 # Codex
 codex mcp add medmlx -- "$(uv tool dir --bin)/medmlx" serve --root "$HOME/medmlx-work"
 ```
+
+See the [setup guide](https://github.com/MedMLX/medmlx/blob/main/docs/setup.md) for offline weights and installation checks. MedMLX is research software. Review model outputs before using them in an analysis.
 
 ## Models
 

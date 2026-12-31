@@ -7,7 +7,7 @@ app_file: index.html
 
 <a href="https://medmlx.org/"><img alt="MedMLX medical imaging models for Apple Silicon. SIAM head MRI, TotalSegmentator CT and Radiomics feature maps." src="https://huggingface.co/spaces/MedMLX/README/resolve/main/medmlx.png" width="100%"></a>
 
-Run published imaging models locally with [MLX](https://github.com/ml-explore/mlx). Select an image below for model weights and code.
+Run published imaging models locally with [MLX](https://github.com/ml-explore/mlx). Select an image for model weights and code, or try the CT example below.
 
 [Browse models](https://medmlx.org/models/) · [Get started](https://medmlx.org/get-started/) · [GitHub](https://github.com/MedMLX) · [Weights](https://huggingface.co/MedMLX/models) · [Paper](https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1)
 
@@ -24,10 +24,13 @@ The viewer uses a cropped and windowed CT from [autoPET-III-Lite](https://huggin
 Save the [sample CT](https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz) as `ct.nii.gz` in your working folder, or use the path to your own scan.
 
 ```sh
-uv tool install --python 3.13 "medmlx[all,mcp]"
-medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct
+uv tool install --python 3.13 "medmlx[segment,mcp]>=0.17.0"
+medmlx doctor totalsegmentator
+medmlx run totalsegmentator image_path=ct.nii.gz mode=fast output_dir=segmentation
 ```
 
-Weights download automatically on first use. Run `medmlx models` to list every installed model, or connect `medmlx serve` as an MCP server.
+Open `segmentation/mask.nii.gz` over the source CT to review the labels. The first fast run downloads 66 MB of weights. The [TotalSegmentator model card](https://huggingface.co/MedMLX/totalsegmentator-mlx) describes the checkpoint.
+
+For a sample CT with an automatic preview, run `medmlx demo`. See the [Python guide](https://medmlx.org/python/) or [connect an MCP client](https://medmlx.org/mcp/).
 
 [More examples](https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg) · [Image credits](https://medmlx.org/assets/hero/credits.html)

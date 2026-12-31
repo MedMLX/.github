@@ -203,9 +203,55 @@
     $('.unmask').textContent = on ? 'Show labels' : 'Hide labels';
     slice();
   }
+  const node = id => document.getElementById(id);
+  const setup = 'uv venv --python 3.13\nsource .venv/bin/activate\nuv pip install "medmlx[all,mcp]==0.17.0"\ncurl -fL -o ct.nii.gz https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz';
+  node('setup').textContent = setup;
+  let timer;
+  function localRecipe(id) {
+    const muscle = 'medmlx run musclemap image_path=ct.nii.gz output_dir=muscle';
+    const [title, command, result, guide, text, second, more] =
+      mode === 0 && get(id)?.original === 5 ? ['Measure liver volume on your Mac',
+        'medmlx run measure image_path=ct.nii.gz preset=liver output_dir=liver\nhead -2 liver/measurements.csv',
+        'The small CT contains part of the liver. Expect 1,042.47 mL in the CSV. The viewer above shows another scan.',
+        'dicom-liver', 'Measure a DICOM series', 'codex-imaging', 'Verify the CSV with Codex'] :
+      mode === 1 && [5121, 5122].includes(get(id)?.original) ? ['Measure both psoas muscles on your Mac',
+        muscle + '\nmedmlx run measure image_path=ct.nii.gz mask_path=muscle/mask.nii.gz \'labels:={"5121":"left psoas","5122":"right psoas"}\' output_dir=psoas',
+        'In psoas/measurements.csv, the small sample spans 14.688 mL of left psoas and 11.124 mL of right psoas.',
+        'muscle-volume', 'Check both measurements', 'ct-python', 'Check mask coordinates'] :
+      mode === 1 ? ['Segment muscles on your Mac', muscle,
+        'Open muscle/mask.nii.gz over the small CT. This short scan contains 10 of 113 possible labels.',
+        'muscle-volume', 'Measure psoas volume', 'ct-python', 'Check mask coordinates'] :
+      ['Run TotalSegmentator on your Mac', 'medmlx run totalsegmentator image_path=ct.nii.gz mode=fast output_dir=fast',
+       'The small scan has 40 foreground labels in fast/mask.nii.gz. A structure selected above may fall outside its range.',
+       'totalsegmentator-mac', 'Check the mask', 'ct-python', 'Run in Python'];
+    node('local-title').textContent = title;
+    node('cmd').textContent = command;
+    node('result').textContent = result;
+    for (const [name, slug, label] of [['steps', guide, text], ['other', second, more]]) {
+      node(name).href = 'https://medmlx.org/workflows/' + slug + '/';
+      node(name).textContent = label;
+    }
+    clearTimeout(timer);
+    node('copy').textContent = 'Copy commands';
+  }
+  node('copy').onclick = async () => {
+    const command = node('cmd').textContent;
+    try {
+      await navigator.clipboard.writeText(setup + '\n' + command);
+      if (command !== node('cmd').textContent) return;
+      node('copy').textContent = 'Copied';
+    } catch {
+      node('setup').closest('details').open = true;
+      node('copy').textContent = 'Select text below';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => (node('copy').textContent = 'Copy commands'), 2300);
+  };
+
   function pick(id) {
     play(false);
     selected = id;
+    localRecipe(id);
     menu.value = String(id);
     if (id) z = get(id).z;
     hide(false);
@@ -330,6 +376,15 @@
     draw();
   }
   reset();
+  const target = new Map([
+    ['liver', 'Liver'], ['psoas', 'Left psoas major'], ['bones', 'Sacrum'],
+  ]).get(location.hash.slice(1));
+  const opening = labels.find(d => d.name === target);
+  if (opening) {
+    group(opening.mode);
+    pick(opening.i);
+    requestAnimationFrame(() => root.scrollIntoView());
+  }
   resize();
   new ResizeObserver(resize).observe(model);
   new IntersectionObserver((entries) => {
@@ -338,6 +393,8 @@
       play(false);
     }
   }).observe(root);
+  node('sample').hidden = true;
+  node('local').hidden = false;
 })().catch((err) => {
   console.error(err);
   document.querySelector('#atlas').hidden = true;

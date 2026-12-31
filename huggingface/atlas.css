@@ -57,3 +57,14 @@
 #atlas #finding {overflow-wrap:anywhere}
 #atlas .hint, #atlas details p {text-align:left}
 #atlas details a {white-space:normal}
+
+#local{max-width:940px;text-align:left;margin:4px auto 0;padding:15px 16px;border-top:1px solid #383838;box-sizing:border-box}
+#local .choice,#local .links{display:flex;align-items:center;gap:7px 18px;flex-wrap:wrap}
+#local strong{font-size:17px;letter-spacing:-.02em}
+#local button{color:white;background:#141414;border:1px solid #555;padding:6px 10px;border-radius:6px;margin-left:auto;cursor:pointer}
+#local p,#local pre,#local .links{font-size:14px;margin:8px 0;text-wrap:pretty}
+#local p,#local summary{color:inherit}
+#local summary{cursor:pointer}
+#local a{white-space:normal}
+#local pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 12px;font-size:13px;background:#101010}
+#local details{width:100%}

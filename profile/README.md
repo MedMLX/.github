@@ -9,6 +9,8 @@ Segmentation, detection, registration, synthesis and vision-language models in n
 
 </div>
 
+<p align="center"><a href="https://medmlx.org/workflows/dicom-liver/">Liver volume from DICOM</a> · <a href="https://medmlx.org/workflows/synthseg-mri/">Brain MRI labels</a> · <a href="https://medmlx.org/workflows/radiomics-gpu/">CT radiomics</a> · <a href="https://medmlx.org/workflows/ct-cohort/">Resume a CT batch</a></p>
+
 ## Try it
 
 Apple Silicon, macOS 14 or later, [uv](https://docs.astral.sh/uv/).

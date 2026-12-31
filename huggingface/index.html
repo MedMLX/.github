@@ -43,6 +43,8 @@
       .medmlx-card a:hover { text-decoration-color: #a51c30; }
       .medmlx-card a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
     </style>
+    <link rel="stylesheet" href="atlas.css">
+    <script defer src="atlas.js"></script>
   </head>
   <body>
     <section class="medmlx-card" aria-label="MedMLX">
@@ -62,6 +64,39 @@
         <a href="https://huggingface.co/MedMLX/segresnet-renal-cect-mlx" target="_blank" rel="noopener"><img src="https://medmlx.org/assets/hero/catalog-segresnet-mlx-compact.webp" alt="Renal structures on CT">SegResNet</a>
         <a href="https://huggingface.co/MedMLX/flexray-mlx" target="_blank" rel="noopener"><img src="https://medmlx.org/assets/hero/catalog-flexray-mlx-compact.webp" alt="Rib labels on a chest radiograph">FleXray</a>
       </nav>
+      <p id="atlas-status" role="status"><noscript>Enable JavaScript to explore the CT.</noscript></p>
+      <section id="atlas" aria-label="Interactive anatomy demo" hidden>
+        <div class="atlas-wrap">
+          <div class="atlas-head">
+            <h2>Explore a CT in 3D</h2>
+            <div class="sets" role="group" aria-label="Anatomy layer">
+              <button aria-pressed="true">Organs</button><button aria-pressed="false">Muscles</button><button aria-pressed="false">Bones</button>
+            </div>
+          </div>
+          <div class="views">
+            <div class="model">
+              <canvas id="body3d" aria-label="3D anatomy. Drag to rotate, use arrow keys or choose a structure below." tabindex="0"></canvas>
+              <div class="slice-line"></div>
+              <button class="rotate" title="Rotate automatically" aria-label="Rotate automatically" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4l4 4-4 4M20 8H8a5 5 0 0 0-5 5M8 20l-4-4 4-4M4 16h12a5 5 0 0 0 5-5"/></svg></button>
+            </div>
+            <div class="ctview">
+              <div class="slice-title"><span id="plane">Axial CT</span><button class="unmask" aria-pressed="false">Hide labels</button></div>
+              <div class="scan"><canvas id="axial" aria-label="CT with segmentation. Select any colored region." ></canvas><span class="rightmark">R</span><span class="leftmark">L</span></div>
+              <div class="seek">
+                <button class="play" aria-label="Play slices" title="Play slices"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 2L16 9L4 16Z"/></svg></button>
+                <input type="range" aria-label="Axial slice" min="0" max="197" value="106">
+                <span id="current" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+          <div class="bottom"><select aria-label="Isolate a structure"></select><div id="finding" aria-live="polite"></div><button class="reset">Reset</button></div>
+          <p class="hint">Drag to rotate. Select a structure in either view to see it on the matching slice.</p>
+          <details><summary>Models and scan</summary>
+            <p>These are precomputed results from <a href="https://huggingface.co/MedMLX/totalsegmentator-mlx" target="_blank" rel="noopener">TotalSegmentator</a> for organs and bones and <a href="https://huggingface.co/MedMLX/musclemap-mlx" target="_blank" rel="noopener">MuscleMap</a> for muscles. The viewer shows selected structures across 198 slices from one CT. Volumes count labeled voxels in this range only. The 3D surfaces are smoothed for display. The installation example below uses a different CT.</p>
+            <p>CT from <a href="https://huggingface.co/datasets/YongchengYAO/autoPET-III-Lite" target="_blank" rel="noopener">autoPET-III-Lite</a>, case fdg_0117d7f11f, cropped and windowed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>. R and L indicate the person’s right and left. For research and education.</p>
+          </details>
+        </div>
+      </section>
       <p>Save the <a href="https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz" target="_blank" rel="noopener">sample CT</a> as <code>ct.nii.gz</code> in your working folder, or use the path to your own scan.</p>
       <pre><code>uv tool install --python 3.13 "medmlx[all,mcp]"
 medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct</code></pre>

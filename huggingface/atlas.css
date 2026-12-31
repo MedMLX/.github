@@ -1,0 +1,59 @@
+#atlas {text-align:left;background:black;color:#f5f5f7;color-scheme:dark;margin:1rem 0;container-type:inline-size}
+#atlas *{box-sizing:border-box}
+#atlas .atlas-wrap{max-width:980px;margin:auto;padding:18px clamp(10px,3.1cqw,32px) 14px;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#atlas :is(button,select,input){font:inherit;color:inherit;cursor:pointer}
+#atlas button{border:0;background:transparent;padding:7px 11px;display:inline-flex;align-items:center;justify-content:center;min-height:34px}
+#atlas button:hover{color:white;background:#29292c;border-radius:30px}
+#atlas :focus-visible{outline:2px solid #fff;outline-offset:3px}
+#atlas :is(.atlas-head,.sets,.seek,.bottom,.slice-title){display:flex;align-items:center}
+#atlas .atlas-head,#atlas .slice-title{justify-content:space-between;gap:10px}
+#atlas h2{font-size:clamp(19px,3.2cqw,26px);margin:0;font-weight:610;letter-spacing:-.035em}
+#atlas .sets{border:1px solid #363638;border-radius:40px;background:#121213;padding:3px;gap:1px;color:#cfcfd4}
+#atlas .sets button{padding:5px 15px;font-weight:520;min-height:30px;border-radius:30px}
+#atlas .sets button[aria-pressed=true]{color:#090909;background:#fafafa}
+#atlas .views{display:grid;grid-template-columns:44fr 56fr;align-items:center;gap:3%;margin:12px 0 6px}
+#atlas .model{position:relative;width:100%;aspect-ratio: .94;min-width:0}
+#atlas canvas{display:block;width:100%;user-select:none;-webkit-user-select:none}
+#atlas #body3d{position:absolute;inset:0;height:100%;touch-action:none;cursor:grab}
+#atlas #body3d:active{cursor:grabbing}
+#atlas .rotate{position:absolute;bottom:0;left:0;color:#ccc;padding:6px;border-radius:100%;border:1px solid #454545}
+#atlas .rotate[aria-pressed=true]{background:#fafafa;color:#090909}
+#atlas .slice-line{position:absolute;height:1px;background:linear-gradient(to right,#fff8,#fff5 22%,#fff3 65%,#fffb);left:0;right:0;pointer-events:none}
+#atlas .slice-line:after,#atlas .slice-line:before{content:"";width:5px;height:5px;border-radius:5px;background:white;position:absolute;top:-2px}
+#atlas .slice-line:after{right:0}
+#atlas .ctview{min-width:0}
+#atlas .scan{position:relative;cursor:crosshair}
+#atlas .scan span{position:absolute;top:48%;color:#ddd;font:11px ui-monospace,monospace;pointer-events:none;text-shadow:0 1px 2px black}
+#atlas .rightmark{left:0}#atlas .leftmark{right:0}
+#atlas .slice-title{font-weight:550;color:#d3d3d6;margin-bottom:3px}
+#atlas .unmask,#atlas .reset{font-size:13px;font-weight:450;border:1px solid #414144;padding:4px 12px;border-radius:20px}
+#atlas .seek{gap:10px;min-height:38px;font-size:13px;font-variant-numeric:tabular-nums}
+#atlas .play{padding:7px 7px}
+#atlas input{width:0;flex:1;accent-color:#fff;margin:0}
+#atlas .bottom{gap:12px;border-top:1px solid #2b2b2d;padding:14px 0 6px}
+#atlas select{border:1px solid #454545;background:#111;border-radius:7px;padding:7px;max-width:48%;width:235px}
+#atlas #finding{font-weight:520;flex:1;font-variant-numeric:tabular-nums;line-height:1.3}
+#atlas .hint,#atlas details{color:#acacaf;font-size:13px}
+#atlas p{margin:5px 0 0;text-wrap:pretty}
+#atlas summary{cursor:pointer;margin-top:7px;width:fit-content;color:#dedede}
+#atlas details a{color:white}
+#atlas.nogl .model{display:none}#atlas.nogl .views{display:block;max-width:480px;margin-inline:auto}
+@container (max-width:620px){
+ #atlas .atlas-head{flex-direction:column;gap:10px}
+ #atlas .atlas-wrap{font-size:13px}
+ #atlas .views{grid-template-columns:42fr 58fr;gap:3%}
+ #atlas .model{aspect-ratio:.66}
+ #atlas .slice-title{font-size:11px}
+ #atlas .unmask,#atlas .reset{padding:4px 7px;font-size:12px}
+ #atlas .seek{gap:4px;font-size:11px}
+ #atlas .bottom{gap:7px}
+ #atlas select{font-size:13px}
+ #atlas #finding{font-size:12px}
+ #atlas .rotate{left:-3px;bottom:-1px;min-height:27px;padding:3px}
+ #atlas .scan span{font-size:9px}
+ #atlas .hint,#atlas details{font-size:12px}
+}
+@container (max-width:490px){#atlas .bottom{flex-wrap:wrap}#atlas #finding{order:3;flex-basis:100%}#atlas select{flex:1;max-width:unset;width:0}#atlas .slice-title{gap:3px}#atlas .scan span{top:4%}}
+#atlas #finding {overflow-wrap:anywhere}
+#atlas .hint, #atlas details p {text-align:left}
+#atlas details a {white-space:normal}

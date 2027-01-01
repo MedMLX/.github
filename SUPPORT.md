@@ -29,7 +29,13 @@ Open an issue in the repository for the affected package. The
 - [Website](https://github.com/MedMLX/.github/issues/new?title=%5BWebsite%5D%3A+)
 
 Include the package version, environment, steps to reproduce, expected behavior
-and actual behavior. Add the relevant error message when available.
+and actual behavior. For installation issues, run `medmlx doctor` and include
+the failing check. For a model issue, use `medmlx doctor MODEL_ID` with the
+ID shown by `medmlx models`.
+
+**Reports are public.** Reproduce the problem with synthetic or public inputs.
+Remove patient identifiers, scan paths and access tokens from commands,
+tracebacks and screenshots before posting.
 
 For security vulnerabilities, follow [SECURITY.md](https://github.com/MedMLX/.github/blob/main/SECURITY.md).
 
